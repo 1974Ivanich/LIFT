@@ -13,30 +13,36 @@ E_ROPE = 100000e6         # условный эквивалентный моду
 Z_SUSP = 2000.0
 Z_CG = 559.0
 PIVOT_TO_CG = (Z_SUSP - Z_CG) / 1000.0
+A_HORIZONTAL = 0.0       # м/с2; задаётся отдельно, вертикальное торможение не наклоняет люльку
 
 print('=== АВАРИЙНОЕ ТОРМОЖЕНИЕ ВНЕ ШАХТЫ ===')
 print('M=%.1f кг; V=%.3f м/с; расчётная длина упругого участка=%.2f м' %
       (M, V, L_ROPE))
 print('Положительное замедление: остановка движущейся вниз люльки')
-print('stop_s, a_m_s2, a_over_g, rope_force_N, impact_factor, elongation_mm, swing_angle_deg, bottom_shift_mm')
+print('Горизонтальное ускорение для оценки наклона: %.3f м/с2' % A_HORIZONTAL)
+print('stop_s, a_vertical_m_s2, a_vertical_over_g, rope_force_N, impact_factor, elongation_mm, swing_angle_deg, cg_horizontal_shift_mm')
 
 A_ROPE = math.pi * (D_ROPE / 1000.0) ** 2 / 4.0
 for stop_s in (1.0, 0.5, 0.3, 0.2, 0.1, 0.05):
-    a = V / stop_s
-    force = M * (G + a)
-    impact = 1.0 + a / G
+    a_vertical = V / stop_s
+    force = M * (G + a_vertical)
+    impact = 1.0 + a_vertical / G
     elongation = force * L_ROPE / (A_ROPE * E_ROPE) * 1000.0
-    angle = math.atan2(a, G)
-    bottom_shift = 2.0 * math.sin(angle / 2.0) * PIVOT_TO_CG * 1000.0
+    # Вертикальное торможение влияет на осевую силу. Наклон задаётся
+    # только отдельным горизонтальным воздействием, если оно задано.
+    angle = math.atan2(A_HORIZONTAL, G + a_vertical)
+    cg_horizontal_shift = PIVOT_TO_CG * math.sin(angle) * 1000.0
     print('%7.2f, %8.3f, %8.3f, %13.0f, %12.3f, %14.2f, %15.3f, %15.1f' %
-          (stop_s, a, a / G, force, impact, elongation,
-           math.degrees(angle), bottom_shift))
+          (stop_s, a_vertical, a_vertical / G, force, impact, elongation,
+           math.degrees(angle), cg_horizontal_shift))
 
 print('\nКонтрольные выводы:')
 print('- при остановке за 0,3 с сила в идеализированном подвесе около %.0f Н;' %
       (M * (G + V / 0.3)))
 print('- при остановке за 0,1 с сила возрастает примерно до %.0f Н;' %
       (M * (G + V / 0.1)))
+print('- вертикальное торможение не задаёт угол наклона; для него требуется отдельное горизонтальное воздействие;')
+print('- cg_horizontal_shift рассчитан как L*sin(theta) для центра масс, а не как смещение дна;')
 print('- таблица деформаций использует условные D=8 мм, L=3 м, E=100 ГПа;')
 print('- фактический канат, запас прочности, упоры, крюк, ушко и швы нужно считать по их паспортным данным;')
 print('- аварийное торможение при a>g может ослабить/разгрузить ветвь подвеса в другой фазе движения;')
