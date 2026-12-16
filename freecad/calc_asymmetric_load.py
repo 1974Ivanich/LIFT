@@ -11,7 +11,9 @@ M_CRADLE = 74.4
 M_RIG = 2.0
 M_PAYLOAD = M_TOTAL - M_CRADLE - M_RIG
 G = 9.81
-A = (10.0 / 60.0) / 0.3
+# Горизонтальное (боковое) ускорение задаётся отдельно; вертикальная скорость
+# подъёма 10 м/мин его не создаёт. Значение — параметрический нагрузочный случай.
+A_HORIZONTAL = 1.0
 Z_SUSP = 2000.0
 Z_CG = 559.0
 R_WALL = 500.0
@@ -26,8 +28,8 @@ for obj in model.Objects:
         points.extend((p.x, p.y, p.z) for p in pts)
 
 print('=== СМЕЩЕНИЕ НЕСИММЕТРИЧНОГО ГРУЗА ===')
-print('M_payload=%.1f кг; ускорение=%.3f м/с2; зазор без наклона=10 мм' %
-      (M_PAYLOAD, A))
+print('M_payload=%.1f кг; боковое ускорение A_HORIZONTAL=%.3f м/с2 (задано отдельно); зазор без наклона=10 мм' %
+      (M_PAYLOAD, A_HORIZONTAL))
 print('смещение задано радиально по оси X; оба знака показывают худшее направление')
 print('offset_mm, cg_x_mm, angle_deg, max_R_in_shaft_mm, min_clearance_mm')
 
@@ -37,7 +39,7 @@ for offset in (-150.0, -100.0, -75.0, -50.0, -25.0, 0.0,
     cg_x = M_PAYLOAD * offset / M_TOTAL
     # Вектор от точки подвеса к ЦМ в системе люльки: (cg_x, 0, -(Z_SUSP-Z_CG)).
     phi = math.atan2(-(Z_SUSP - Z_CG), cg_x)
-    psi = math.atan2(-G, A)
+    psi = math.atan2(-G, A_HORIZONTAL)
     theta = psi - phi
     c, s = math.cos(theta), math.sin(theta)
     max_r = 0.0
