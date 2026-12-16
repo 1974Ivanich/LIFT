@@ -1,0 +1,269 @@
+# Люлька Л-250 (КРУГЛАЯ): 250 кг — полная подвешенная масса.
+# Круглый контур D980x2000 мм для шахты-цилиндра D1000 (зазор 10 мм по радиусу).
+# Всё из AISI 201 (12Х15Г9НД): гнутые кольцевые рамы 40x40x2,5 (R=470), 4 стойки 40x40x2,
+# поручень — две дуги 90° 20x20x2, балки пола и подъёма 40x40x2,5, пол 3 мм (диск D980), поддон 2 мм.
+# Проёмы поручня (90…180° и 270…360°) закрыты цепями Ø6 на ушках.
+# 8 направляющих роликов D30x20 UHMW-PE по гладкой стенке D1000 (2 яруса z=60 и 560 по 4 шт.);
+# каждый ролик — на рычаге с осью, кронштейном на стойке и пружиной 20 Н/мм.
+# Запуск: freecadcmd.exe freecad/lulka_250.py
+import math
+import os
+import FreeCAD as App
+import Part
+
+OUT_DIR = os.path.dirname(os.path.abspath(__file__))
+
+R_CRADLE = 490.0         # наружный радиус люльки (D980)
+R_RING = 470.0           # средняя линия кольцевых рам
+FT = 40.0
+W_FRAME = 2.5            # стенка рам и балок 40x40x2,5
+W_POST = 2.0
+Z_FLOOR = 40.0
+T_FLOOR = 3.0            # пол 3 мм
+H_POST = 1860.0
+Z_TOP = 1900.0
+Z_LUG = 1940.0
+H_CRADLE = 2000.0
+R_POST = 469.6           # стойки: угол 40x40 вписан в R490
+ARM_X = math.sqrt(R_CRADLE**2 - (FT / 2.0)**2)   # 489.59 — полухорда по кольцу
+
+RHO_201 = 7.86e-6
+RHO_UHMW = 0.95e-6
+
+doc = App.newDocument("Lulka_250")
+grp = doc.addObject("App::DocumentObjectGroup", "Lulka_250")
+grp.Label = "Люлька Л-250 круглая (D980x2000)"
+
+
+def add_solid(name, shape, material, color):
+    obj = doc.addObject("Part::Feature", name)
+    obj.Label = name
+    obj.Shape = shape
+    obj.addProperty("App::PropertyString", "Material", "Data").Material = material
+    try:
+        obj.ViewObject.ShapeColor = color
+    except Exception:
+        pass
+    grp.addObject(obj)
+    return obj
+
+
+def tube_box(name, x, y, z, lx, ly, lz, wall=W_FRAME,
+             material="AISI 201", color=(0.55, 0.60, 0.65)):
+    """Квадратная труба: полый параллелепипед со стенкой wall по всем граням."""
+    outer = Part.makeBox(lx, ly, lz, App.Vector(x, y, z))
+    dims = [lx, ly, lz]
+    axis = dims.index(max(dims))
+    inner_dims = [d - (0 if i == axis else 2 * wall) for i, d in enumerate(dims)]
+    shift = [(0 if i == axis else wall) for i in range(3)]
+    inner = Part.makeBox(inner_dims[0], inner_dims[1], inner_dims[2],
+                         App.Vector(x + shift[0], y + shift[1], z + shift[2]))
+    return add_solid(name, outer.cut(inner), material, color)
+
+
+def shell(r_in, r_out, z0, h):
+    return Part.makeCylinder(r_out, h, App.Vector(0, 0, z0)).cut(
+        Part.makeCylinder(r_in, h, App.Vector(0, 0, z0)))
+
+
+def ring_shape(rc, b, wall, z0):
+    """Гнутое кольцо из квадратной трубы b x b x wall вокруг оси Z."""
+    outer = shell(rc - b / 2.0, rc + b / 2.0, z0, b)
+    hole = shell(rc - b / 2.0 + wall, rc + b / 2.0 - wall, z0 + wall, b - 2.0 * wall)
+    return outer.cut(hole)
+
+
+def bent_ring(name, rc, b, wall, z0, material="AISI 201", color=(0.55, 0.60, 0.65)):
+    return add_solid(name, ring_shape(rc, b, wall, z0), material, color)
+
+
+def rot(shape, ang_deg):
+    shape.rotate(App.Vector(0, 0, 0), App.Vector(0, 0, 1), ang_deg)
+    return shape
+
+
+# --- Кольцевые рамы низа и верха: 40x40x2,5, гнутые, R=470 ---
+bent_ring("Frame_Ring_Bot", R_RING, FT, W_FRAME, 0.0)
+bent_ring("Frame_Ring_Top", R_RING, FT, W_FRAME, Z_TOP)
+
+# --- Балки пола: крест 40x40x2,5, z = 0..40 ---
+tube_box("Floor_Beam_X", -ARM_X, -FT / 2.0, 0.0, 2.0 * ARM_X, FT, FT)
+tube_box("Floor_Beam_Y1", -FT / 2.0, FT / 2.0, 0.0, FT, ARM_X - FT / 2.0, FT)
+tube_box("Floor_Beam_Y2", -FT / 2.0, -ARM_X, 0.0, FT, ARM_X - FT / 2.0, FT)
+
+# --- Пол: диск D980, лист 3 мм AISI 201, z = 40..43 ---
+add_solid("Floor_Plate", Part.makeCylinder(R_CRADLE, T_FLOOR, App.Vector(0, 0, Z_FLOOR)),
+          "AISI 201", (0.75, 0.78, 0.82))
+
+# --- Поддон: обечайка D900, лист 2 мм AISI 201, z = 43..143 ---
+Z_TOE = Z_FLOOR + T_FLOOR
+H_TOE = 100.0
+T_TOE = 2.0
+add_solid("Toe_Shell", shell(450.0 - T_TOE, 450.0, Z_TOE, H_TOE),
+          "AISI 201", (0.75, 0.78, 0.82))
+
+# --- Стойки: 4 шт. 40x40x2 на 45, 135, 225, 315 град., z = 40..1900 ---
+POST_ANGLES = (45.0, 135.0, 225.0, 315.0)
+n = 0
+for ang in POST_ANGLES:
+    n += 1
+    post = Part.makeBox(FT, FT, H_POST, App.Vector(R_POST - FT / 2.0, -FT / 2.0, Z_FLOOR))
+    inner = Part.makeBox(FT - 2 * W_POST, FT - 2 * W_POST, H_POST,
+                         App.Vector(R_POST - FT / 2.0 + W_POST, -FT / 2.0 + W_POST, Z_FLOOR))
+    post = post.cut(inner)
+    rot(post, ang)
+    add_solid("Post_%02d" % n, post, "AISI 201", (0.55, 0.60, 0.65))
+
+# --- Поручень: две дуги 90° (0…90° и 180…270°), труба 20x20x2, R=470, z = 1040..1060 ---
+# Секторы 90…180° и 270…360° убраны; проёмы закрыты цепями на ушках.
+Z_RAIL = 1040.0
+rail_ring = ring_shape(R_RING, 20.0, 2.0, Z_RAIL)
+q1 = Part.makeBox(600.0, 600.0, 80.0, App.Vector(0.0, 0.0, Z_RAIL - 10.0))
+q3 = Part.makeBox(600.0, 600.0, 80.0, App.Vector(-600.0, -600.0, Z_RAIL - 10.0))
+add_solid("Rail_Arc_1", rail_ring.common(q1), "AISI 201", (0.55, 0.60, 0.65))
+add_solid("Rail_Arc_2", rail_ring.common(q3), "AISI 201", (0.55, 0.60, 0.65))
+
+# --- Ушки цепей на концах поручня (0, 90, 180, 270 град.), плита 24x8x20, отв. Ø8 ---
+Z_EYE = 1070.0
+n = 0
+for ang in (0.0, 90.0, 180.0, 270.0):
+    n += 1
+    eye = Part.makeBox(24.0, 8.0, 20.0, App.Vector(R_RING - 12.0, -4.0, 1060.0))
+    hole = Part.makeCylinder(4.0, 12.0, App.Vector(R_RING, -6.0, Z_EYE), App.Vector(0, 1, 0))
+    eye = eye.cut(hole)
+    rot(eye, ang)
+    add_solid("Chain_Eye_%02d" % n, eye, "AISI 201", (0.45, 0.50, 0.55))
+
+# --- Цепи Ø6 в проёмах Q2 (90…180°) и Q4 (270…360°), провис 90 мм ---
+def chain_shape(A, B, sag=90.0, nseg=12, r=3.0):
+    pts = []
+    for i in range(nseg + 1):
+        t = i / float(nseg)
+        pts.append(App.Vector(A.x + (B.x - A.x) * t, A.y + (B.y - A.y) * t,
+                              1070.0 - 4.0 * sag * t * (1.0 - t)))
+    segs = []
+    for a, b in zip(pts, pts[1:]):
+        d = b - a
+        segs.append(Part.makeCylinder(r, d.Length, a, d))
+    return Part.makeCompound(segs)
+
+
+chain_shape_1 = chain_shape(App.Vector(0, 470, 0), App.Vector(-470, 0, 0))
+add_solid("Chain_1", chain_shape_1, "AISI 201", (0.45, 0.50, 0.55))
+chain_shape_2 = chain_shape(App.Vector(470, 0, 0), App.Vector(0, -470, 0))
+add_solid("Chain_2", chain_shape_2, "AISI 201", (0.45, 0.50, 0.55))
+
+# --- Балки подъёма: крест 40x40x2,5, z = 1900..1940 ---
+tube_box("Lift_Beam_X", -ARM_X, -FT / 2.0, Z_TOP, 2.0 * ARM_X, FT, FT)
+tube_box("Lift_Beam_Y1", -FT / 2.0, FT / 2.0, Z_TOP, FT, ARM_X - FT / 2.0, FT)
+tube_box("Lift_Beam_Y2", -FT / 2.0, -ARM_X, Z_TOP, FT, ARM_X - FT / 2.0, FT)
+
+# --- Ушко подъёма: плита 12x80x60, отверстие D26, AISI 201 ---
+LUG_H = H_CRADLE - Z_LUG          # 60
+lug = Part.makeBox(80.0, 12.0, LUG_H, App.Vector(-40.0, -6.0, Z_LUG))
+hole = Part.makeCylinder(13.0, 12.0, App.Vector(0.0, -6.0, Z_LUG + LUG_H / 2.0), App.Vector(0, 1, 0))
+add_solid("Lift_Lug", lug.cut(hole), "AISI 201", (0.45, 0.50, 0.55))
+
+# --- Направляющие ролики D30x20 UHMW-PE и узлы крепления ---
+# Шахта 1000 мм — направляющая у пола. Ярусы z = 60 и 560 мм (разнос 500 мм):
+# оба в стенке при подъёме до 425 мм; пружины 20 Н/мм (натяг 80 Н). Углы 0, 90, 180, 270 град.
+GUIDE_LEVELS = (56.0, 560.0)   # нижний ярус 56 (край ролика на z=41, над кольцом низа 0..40)
+R_ROLLER_C = math.sqrt(500.0**2 - 10.0**2) - 15.0     # 484.9, край на R500
+PHI = 25.0                # ролик смещён от стойки по окружности на 25°
+PIVOT = (470.0, 58.0)     # ось рычага (местные координаты: x — радиус, y — касательная)
+ROLL_R = 15.0
+ROLL_W = 20.0
+
+
+def helix_spring(S1, S2, coil_r=6.0, wire_r=1.25, turns=10, npts=100):
+    axis = S2 - S1
+    L = axis.Length
+    e1 = axis * (1.0 / L)
+    tmp = App.Vector(0, 0, 1) if abs(e1.z) < 0.9 else App.Vector(1, 0, 0)
+    e2 = e1.cross(tmp).normalize()
+    e3 = e1.cross(e2).normalize()
+    pts = []
+    for i in range(npts + 1):
+        t = i / float(npts)
+        a = 2.0 * math.pi * turns * t
+        pts.append(S1 + e1 * (L * t) + e2 * (coil_r * math.cos(a)) + e3 * (coil_r * math.sin(a)))
+    wire = Part.makePolygon(pts)
+    prof = Part.Wire([Part.makeCircle(wire_r, pts[0], e1)])
+    return wire.makePipe(prof)
+
+
+def guide_unit(ang, z):
+    """Узел ролика: 2 кронштейна, рычаг, 2 щеки, ось рычага, ось ролика, пружина."""
+    parts = []
+    # кронштейны (верхний и нижний) на боковой грани стойки
+    parts.append(Part.makeBox(28.0, 44.0, 8.0, App.Vector(456.0, 20.0, z)))
+    parts.append(Part.makeBox(28.0, 44.0, 8.0, App.Vector(456.0, 20.0, z + 24.0)))
+    # ось рычага (вертикальная, Ø10, z..z+24)
+    parts.append(Part.makeCylinder(5.0, 24.0, App.Vector(PIVOT[0], PIVOT[1], z), App.Vector(0, 0, 1)))
+    # рычаг: полоса 20x8 от оси рычага к ролику
+    tx = R_ROLLER_C * math.cos(math.radians(PHI))
+    ty = R_ROLLER_C * math.sin(math.radians(PHI))
+    dx, dy = tx - PIVOT[0], ty - PIVOT[1]
+    L = math.hypot(dx, dy)
+    ux, uy = dx / L, dy / L
+    delta = math.degrees(math.atan2(dy, dx))
+    lever = Part.makeBox(L + 8.0, 8.0, 16.0, App.Vector(0.0, -4.0, 0.0))
+    lever.rotate(App.Vector(0, 0, 0), App.Vector(0, 0, 1), delta)
+    sx, sy = PIVOT[0] - 8.0 * ux, PIVOT[1] - 8.0 * uy
+    lever.translate(App.Vector(sx, sy, z + 8.0))
+    parts.append(lever)
+    # щёки под ось ролика (местный поворот на PHI от стойки)
+    ear1 = Part.makeBox(22.0, 4.0, 30.0, App.Vector(R_ROLLER_C - 18.0, 10.0, z - 12.0))
+    ear2 = Part.makeBox(22.0, 4.0, 30.0, App.Vector(R_ROLLER_C - 18.0, -14.0, z - 12.0))
+    rot(ear1, PHI)
+    rot(ear2, PHI)
+    parts.extend([ear1, ear2])
+    # ось ролика Ø8 по касательной
+    th = math.radians(ang + PHI)
+    cx, cy = R_ROLLER_C * math.cos(th), R_ROLLER_C * math.sin(th)
+    tang = App.Vector(-math.sin(th), math.cos(th), 0.0)
+    parts.append(Part.makeCylinder(4.0, 36.0, App.Vector(cx, cy, z) - tang * 18.0, tang))
+    # пружина: от рычага к стойке (строим в местных координатах до поворота на ang)
+    S1l = App.Vector(PIVOT[0] + 50.0 * ux, PIVOT[1] + 50.0 * uy, z + 18.0)
+    S2l = App.Vector(478.0, 15.0, z + 6.0)
+    sp = helix_spring(S1l, S2l)
+    for p in parts:
+        rot(p, ang)
+    parts.append(rot(sp, ang))
+    return Part.makeCompound(parts)
+
+
+def guide_roller(ang, z):
+    th = math.radians(ang + PHI)
+    cx, cy = R_ROLLER_C * math.cos(th), R_ROLLER_C * math.sin(th)
+    ax, ay = -math.sin(th), math.cos(th)
+    start = App.Vector(cx - 10.0 * ax, cy - 10.0 * ay, z)
+    return Part.makeCylinder(ROLL_R, ROLL_W, start, App.Vector(ax, ay, 0))
+
+
+n = 0
+for z in GUIDE_LEVELS:
+    for ang in POST_ANGLES:
+        n += 1
+        add_solid("Guide_Unit_%02d" % n, guide_unit(ang, z), "AISI 201", (0.55, 0.60, 0.65))
+        add_solid("Guide_Roller_%02d" % n, guide_roller(ang, z), "UHMW-PE", (0.25, 0.45, 0.65))
+
+doc.recompute()
+
+rho = {"AISI 201": RHO_201, "UHMW-PE": RHO_UHMW}
+mass = {"AISI 201": 0.0, "UHMW-PE": 0.0}
+for o in grp.Group:
+    mass[o.Material] += o.Shape.Volume * rho[o.Material]
+
+print("MASS_201_kg=%.1f" % mass["AISI 201"])
+print("MASS_ROLLERS_kg=%.2f" % mass["UHMW-PE"])
+print("MASS_TOTAL_kg=%.1f" % sum(mass.values()))
+print("GUIDE_UNIT_kg=%.2f" % (guide_unit(45.0, 560.0).Volume * RHO_201))
+
+fcstd = os.path.join(OUT_DIR, "lulka_250.FCStd")
+doc.saveAs(fcstd)
+step = os.path.join(OUT_DIR, "lulka_250.step")
+Part.export([o for o in grp.Group], step)
+print("SAVED=" + fcstd)
+print("EXPORTED=" + step)
+print("SOLIDS=%d" % len(grp.Group))

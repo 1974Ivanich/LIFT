@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+<style>text{font-family:Arial,sans-serif;fill:#111} .dim{stroke:#164e63;stroke-width:2;fill:none} .obj{stroke:#222;stroke-width:3;fill:#dbeafe} .steel{stroke:#555;stroke-width:3;fill:#cbd5e1} .note{font-size:18px} .title{font-size:28px;font-weight:bold} .small{font-size:15px}</style>
+<text x="40" y="45" class="title">Люлька Л-250 — предварительный чертёж, обновлённая модель</text>
+<rect class="obj" x="180" y="150" width="245" height="500"/>
+<rect class="steel" x="200" y="175" width="235" height="20"/>
+<line class="steel" x1="180" y1="675" x2="425" y2="675"/>
+<text x="302.5" y="397.5" text-anchor="middle" class="note">Люлька D980 × 2000</text>
+<line class="dim" x1="180" y1="705" x2="425" y2="705"/>
+<text x="302.5" y="732" text-anchor="middle" class="small">D980</text>
+<line class="dim" x1="437.5" y1="650" x2="437.5" y2="150"/>
+<text x="442.5" y="400" text-anchor="start" class="note">2000</text>
+<circle class="obj" cx="800" cy="250" r="130"/>
+<circle class="dim" cx="800" cy="250" r="140"/>
+<line class="dim" x1="670" y1="250" x2="930" y2="250"/>
+<line class="dim" x1="800" y1="120" x2="800" y2="380"/>
+<text x="800" y="425" text-anchor="middle" class="small">D980; зазор до шахты 10 мм по радиусу</text>
+<text x="40" y="735" text-anchor="start" class="small">Материал: AISI 201; ролики UHMW-PE D30×20; ярусы роликов z=56 и 560 мм</text>
+<text x="40" y="765" text-anchor="start" class="small">Масса модели: 74,4 кг; чертёж предварительный, размеры проверить по изготовлению</text>
+</svg>

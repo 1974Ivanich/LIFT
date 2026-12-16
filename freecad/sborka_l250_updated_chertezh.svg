@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+<style>text{font-family:Arial,sans-serif;fill:#111} .dim{stroke:#164e63;stroke-width:2;fill:none} .obj{stroke:#222;stroke-width:3;fill:#dbeafe} .steel{stroke:#555;stroke-width:3;fill:#cbd5e1} .note{font-size:18px} .title{font-size:28px;font-weight:bold} .small{font-size:15px}</style>
+<text x="40" y="45" class="title">Сборка Л-250 + шахта — обновлённый сборочный чертёж</text>
+<rect class="steel" x="170" y="500" width="220" height="220"/>
+<rect class="obj" x="172.2" y="71" width="215.6" height="440"/>
+<line class="dim" x1="100" y1="511" x2="460" y2="511"/>
+<text x="280" y="499" text-anchor="middle" class="small">верх люльки: дно в шахте на 50 мм</text>
+<line class="dim" x1="398.8" y1="720" x2="398.8" y2="500"/>
+<text x="403.2" y="610" text-anchor="start" class="small">1000</text>
+<line class="dim" x1="407.6" y1="511" x2="407.6" y2="71"/>
+<text x="412" y="291" text-anchor="start" class="small">люлька 2000</text>
+<text x="40" y="735" text-anchor="start" class="small">Верх: дно z=950 мм; низ при ходе 3000 мм: дно z=-2050 мм</text>
+<text x="40" y="765" text-anchor="start" class="small">Радиальный зазор D1000/D980: 10 мм; проверка наклона обязательна</text>
+</svg>
