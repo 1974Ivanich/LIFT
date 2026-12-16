@@ -140,6 +140,8 @@ class CylinderBandTests(unittest.TestCase):
         self.assertIn("N=138.2 Н", out)
         self.assertIn("сжатие", out)
         self.assertIn("-1.535", out)
+        self.assertIn("одна лента 30x3", out)
+        self.assertIn("формы n=2..5", out)
         self.assertNotIn("N=69.1", out)
         self.assertNotIn("растяжение ленты", out)
 
@@ -189,9 +191,10 @@ class SignedLateralAccelerationTests(unittest.TestCase):
             self.assertIn("верхний 250 Н", outs[sign]["guides"])
             self.assertIn("равновесный угол=5.82 град", outs[sign]["susp"])
             self.assertIn("|H|=250 Н", outs[sign]["susp"])
-        self.assertIn("боковая нагрузка нулевая", outs[0]["lulka"])
+        self.assertIn("боковая добавка нулевая", outs[0]["lulka"])
         self.assertIn("0.000 град", outs[0]["contact"])
         self.assertIn("прогиб от |P_верх| 0.00 мм", outs[0]["lulka"])
+        self.assertIn("преднатяг 80 Н остаётся", outs[0]["lulka"])
 
 
 class AsymmetricLoadTests(unittest.TestCase):
@@ -215,6 +218,7 @@ class AssemblyTests(unittest.TestCase):
         self.assertIn("2950", out)
         self.assertIn("НЕ полностью в шахте", out)
         self.assertNotIn("510…991", out)
+        self.assertIn("2 из 4", out)
 
 
 if __name__ == "__main__":
