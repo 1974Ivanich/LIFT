@@ -28,6 +28,9 @@ def run_script(name, *args):
 
 
 def run_ok(name, *args, env=None):
+    if env is None:
+        env = os.environ.copy()
+        env.pop("A_HORIZONTAL", None)
     proc = subprocess.run(
         [sys.executable, str(FREECAD / name), *args],
         cwd=str(ROOT), capture_output=True, text=True, encoding="utf-8", timeout=120,
@@ -53,6 +56,7 @@ def run_freecad(name, env_extra=None, out_dir=None):
     if not fc:
         raise unittest.SkipTest("FreeCADCmd недоступен")
     env = os.environ.copy()
+    env.pop("A_HORIZONTAL", None)
     env["PYTHONIOENCODING"] = "utf-8"
     if env_extra:
         env.update(env_extra)
@@ -114,7 +118,7 @@ class DynamicsConsistencyTests(unittest.TestCase):
             self.assertNotIn("139 Н", out)
         self.assertNotIn("3.24 град", lulka)
         self.assertIn("H=250 Н", lulka)
-        self.assertIn("H=250 Н", guides)
+        self.assertIn("|H|=250 Н", guides)
         self.assertIn("равновесный", lulka)
         self.assertIn("идеализ", susp)
 
@@ -150,9 +154,44 @@ class ZeroLateralAccelerationTests(unittest.TestCase):
         contact = run_ok("calc_guide_contact.py", env=env)
         self.assertIn("H=0 Н", lulka)
         self.assertIn("нулевая", lulka)
-        self.assertIn("H=0 Н", guides)
+        self.assertIn("|H|=0 Н", guides)
         self.assertIn("A_HORIZONTAL=0.00", susp)
         self.assertIn("0.000 град", contact)
+
+
+class SignedLateralAccelerationTests(unittest.TestCase):
+    def test_minus_one_symmetric_to_plus_one(self):
+        outs = {}
+        for sign in (-1, 0, 1):
+            env = os.environ.copy()
+            env["A_HORIZONTAL"] = str(sign)
+            outs[sign] = {
+                "lulka": run_ok("calc_lulka.py", env=env),
+                "guides": run_ok("calc_guides_2000.py", env=env),
+                "susp": run_ok("calc_suspension_free.py", env=env),
+                "contact": run_ok("calc_guide_contact.py", env=env),
+            }
+        for sign in (-1, 1):
+            lulka = outs[sign]["lulka"]
+            self.assertIn("|P_верх|=250 Н", lulka)
+            self.assertIn("прогиб от |P_верх| 12.48 мм", lulka)
+            self.assertIn("sig=109.7 МПа", lulka)
+            self.assertIn("остаток зазора -2.5 мм", lulka)
+            self.assertIn("ВНИМАНИЕ", lulka)
+            self.assertNotIn("боковая нагрузка нулевая", lulka)
+            contact = outs[sign]["contact"]
+            self.assertIn("нагружена сторона, противоположная знаку A_HORIZONTAL", contact)
+            self.assertIn("верхний ярус: оценка силы по модулю 329.5 Н", contact)
+            self.assertIn("p0=17.58 МПа", contact)
+            self.assertIn("p0=8.69 МПа", contact)
+            self.assertNotIn("силы -", contact)
+            self.assertIn("|H|=250 Н", outs[sign]["guides"])
+            self.assertIn("верхний 250 Н", outs[sign]["guides"])
+            self.assertIn("равновесный угол=5.82 град", outs[sign]["susp"])
+            self.assertIn("|H|=250 Н", outs[sign]["susp"])
+        self.assertIn("боковая нагрузка нулевая", outs[0]["lulka"])
+        self.assertIn("0.000 град", outs[0]["contact"])
+        self.assertIn("прогиб от |P_верх| 0.00 мм", outs[0]["lulka"])
 
 
 class AsymmetricLoadTests(unittest.TestCase):

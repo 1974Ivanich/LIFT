@@ -35,16 +35,18 @@ period = 2.0 * math.pi / omega
 print("линейный период малых колебаний: %.2f с" % period)
 
 for ta in (0.3, 0.5, 1.0, 3.3):
-    theta_eq = math.atan2(A_HORIZONTAL, g)
-    theta_max = 2.0 * (A_HORIZONTAL / g) * abs(math.sin(omega * ta / 2.0))
+    a_abs = abs(A_HORIZONTAL)
+    theta_eq = math.atan2(a_abs, g)
+    theta_max = 2.0 * (a_abs / g) * abs(math.sin(omega * ta / 2.0))
     x_cg = L * math.sin(theta_max)
-    horizontal = M * A_HORIZONTAL
-    tension = M * math.hypot(g, A_HORIZONTAL)
+    horizontal = M * a_abs
+    tension = M * math.hypot(g, a_abs)
     print("импульс бокового ускорения %.1f с: равновесный угол=%.2f град; "
           "остаточный угол (идеализ.)=%.2f град; смещение ЦМ=%.0f мм; "
-          "H=%.0f Н; T=%.0f Н" %
+          "|H|=%.0f Н; T=%.0f Н" %
           (ta, math.degrees(theta_eq), math.degrees(theta_max), x_cg * 1000.0,
            horizontal, tension))
+print("знак A_HORIZONTAL=%.2f задаёт сторону наклона; приведены модули" % A_HORIZONTAL)
 
 print("\nИнтерпретация:")
 print("- направляющая действует только в окне 525…991 мм опускания; вне его боковая сила передаётся подвесу;")
