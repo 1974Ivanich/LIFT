@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1090" viewBox="0 0 1400 1090">
+  <rect x="0" y="0" width="1400" height="1090" fill="#ffffff"/>
+  <style>
+    .t { font-family: Arial, Helvetica, sans-serif; fill: #14181d; }
+    .title { font-size: 26px; font-weight: 700; }
+    .viewlbl { font-size: 16px; font-weight: 600; }
+    .dim { font-size: 14px; text-anchor: middle; }
+    .note { font-size: 14px; }
+    .small { font-size: 12px; }
+    .bold { font-weight: 700; }
+    .outline { fill: none; stroke: #11161c; stroke-width: 2.2; }
+    .part { fill: #c3ccd6; stroke: #11161c; stroke-width: 1.5; }
+    .dark { fill: #95a3b2; stroke: #11161c; stroke-width: 1.3; }
+    .sheet { fill: #f2f5f8; stroke: #11161c; stroke-width: 1.6; }
+    .toe { fill: #e3e8ee; stroke: #11161c; stroke-width: 1.4; }
+    .roller { fill: #5b86ad; stroke: #11161c; stroke-width: 1.3; }
+    .dimline { stroke: #14181d; stroke-width: 1; fill: none; }
+    .ext { stroke: #14181d; stroke-width: 0.7; fill: none; }
+    .leader { stroke: #14181d; stroke-width: 1; fill: none; }
+    .dash { fill: none; stroke: #8a2b2b; stroke-width: 1.4; stroke-dasharray: 7 5; }
+    .border { fill: none; stroke: #14181d; stroke-width: 2; }
+    .tb { fill: none; stroke: #14181d; stroke-width: 1.2; }
+  </style>
+
+  <rect class="border" x="25" y="25" width="1350" height="1040"/>
+  <rect class="border" x="40" y="40" width="1320" height="1010" stroke-width="1"/>
+
+  <text class="t title" x="60" y="72">Люлька Л-250 (круглая) для шахты Ø1000 — чертёж</text>
+  <text class="t small" x="60" y="96">Круглый контур Ø980×2000 мм; зазор 10 мм по радиусу до стенки Ø1000. Люлька целиком из AISI 201 (12Х15Г9НД).</text>
+
+  <!-- ================= ВИД СПЕРЕДИ (масштаб 0.25, центр x=250, y=640-0.25*z) ================= -->
+  <text class="t viewlbl" x="100" y="130">Вид спереди</text>
+
+  <!-- поддон (обечайка) 100 мм, z=44..144 -->
+  <rect class="toe" x="137.5" y="604" width="225" height="25"/>
+  <!-- стойки 40x40x2 на 45/135/225/315 град., z=40..1900 -->
+  <rect class="part" x="159.9" y="165" width="14.2" height="465"/>
+  <rect class="part" x="325.9" y="165" width="14.2" height="465"/>
+  <!-- кольцевая рама низа 40x40x2,5, z=0..40 -->
+  <rect class="part" x="127.5" y="630" width="245" height="10"/>
+  <!-- кольцевая рама верха 40x40x2,5, z=1900..1940 -->
+  <rect class="part" x="127.5" y="155" width="245" height="10"/>
+  <!-- поручень: 2 дуги 90° 20x20x2 (0…90° и 180…270°), z=1040..1060 -->
+  <rect class="part" x="130" y="375" width="120" height="5"/>
+  <rect class="part" x="250" y="375" width="120" height="5"/>
+  <!-- балка подъёма вдоль Y (видна торцом) -->
+  <rect class="dark" x="245" y="155" width="10" height="10"/>
+  <!-- пол 3 мм, z=40..43 -->
+  <rect class="dark" x="127.5" y="629" width="245" height="1"/>
+  <!-- цепи Ø6 в проёмах поручня (провис 90 мм) -->
+  <path class="dash" d="M 130 377.5 Q 190 397 250 377.5"/>
+  <path class="dash" d="M 250 377.5 Q 310 397 370 377.5"/>
+  <!-- ушко подъёма, z=1940..2000 -->
+  <rect class="dark" x="240" y="140" width="20" height="15"/>
+  <circle cx="250" cy="147.5" r="3.25" fill="#ffffff" stroke="#11161c" stroke-width="1.4"/>
+
+  <!-- размер Ø980 -->
+  <line class="ext" x1="127.5" y1="640" x2="127.5" y2="700"/>
+  <line class="ext" x1="372.5" y1="640" x2="372.5" y2="700"/>
+  <line class="dimline" x1="127.5" y1="694" x2="372.5" y2="694"/>
+  <line class="dimline" x1="127.5" y1="688" x2="127.5" y2="700"/>
+  <line class="dimline" x1="372.5" y1="688" x2="372.5" y2="700"/>
+  <text class="t dim" x="250" y="684">Ø980</text>
+
+  <!-- размер 2000 по высоте -->
+  <line class="ext" x1="127.5" y1="140" x2="84" y2="140"/>
+  <line class="ext" x1="127.5" y1="640" x2="84" y2="640"/>
+  <line class="dimline" x1="94" y1="140" x2="94" y2="640"/>
+  <line class="dimline" x1="88" y1="140" x2="100" y2="140"/>
+  <line class="dimline" x1="88" y1="640" x2="100" y2="640"/>
+  <text class="t dim" x="86" y="390" transform="rotate(-90 86 390)">2000</text>
+
+  <!-- выноски справа -->
+  <polyline class="leader" points="520,156 262,148"/>
+  <circle cx="262" cy="148" r="2.2" fill="#14181d"/>
+  <text class="t note" x="530" y="153">Ушко подъёма: плита 12 мм, отв. Ø26</text>
+  <text class="t small" x="530" y="171">под шакл 2,0 т; ось — центр люльки</text>
+
+  <polyline class="leader" points="520,205 372.5,160"/>
+  <circle cx="372.5" cy="160" r="2.2" fill="#14181d"/>
+  <text class="t note" x="530" y="202">Кольцевая рама верха: труба 40×40×2,5 гнутая</text>
+  <text class="t small" x="530" y="220">AISI 201 (12Х15Г9НД), R=470, z = 1900…1940</text>
+
+  <polyline class="leader" points="520,290 340.1,300"/>
+  <circle cx="340.1" cy="300" r="2.2" fill="#14181d"/>
+  <text class="t note" x="530" y="287">Стойка: труба 40×40×2, 4 шт.</text>
+  <text class="t small" x="530" y="305">под 45°, 135°, 225°, 315°; z = 40…1900</text>
+
+  <polyline class="leader" points="520,380 370,377.5"/>
+  <circle cx="370" cy="377.5" r="2.2" fill="#14181d"/>
+  <text class="t note" x="530" y="377">Поручень: 2 дуги 20×20×2 по 90°</text>
+  <text class="t small" x="530" y="395">z = 1040…1060; дуги 0…90° и 180…270°; проёмы 90…180° и 270…360° закрыты</text>
+  <text class="t small" x="530" y="410">цепями Ø6 (провис 90 мм) на 4 ушках-плитах 24×8×20 AISI 201</text>
+
+  <polyline class="leader" points="520,590 362.5,615"/>
+  <circle cx="362.5" cy="615" r="2.2" fill="#14181d"/>
+  <text class="t note" x="530" y="587">Поддон: обечайка 2 мм AISI 201</text>
+  <text class="t small" x="530" y="605">D900, высота 100 мм</text>
+
+  <polyline class="leader" points="520,655 372.5,635"/>
+  <circle cx="372.5" cy="635" r="2.2" fill="#14181d"/>
+  <text class="t note" x="530" y="652">Рама низа: кольцо 40×40×2,5</text>
+  <text class="t small" x="530" y="670">балки пола и подъёма 40×40×2,5 — крест</text>
+
+  <!-- ================= ПЛАН (масштаб 0.30, центр 250,875) ================= -->
+  <text class="t viewlbl" x="60" y="716">План (вид сверху)</text>
+
+  <!-- стенка шахты Ø1000 -->
+  <circle class="dash" cx="250" cy="875" r="150"/>
+  <!-- кольцевая рама Ø980 и пол -->
+  <circle class="part" cx="250" cy="875" r="147"/>
+  <circle class="sheet" cx="250" cy="875" r="135"/>
+  <!-- балки пола 40x40x2,5 крестом -->
+  <rect class="part" x="103.1" y="869" width="293.8" height="12"/>
+  <rect class="part" x="244" y="728.1" width="12" height="140.9"/>
+  <rect class="part" x="244" y="881" width="12" height="140.9"/>
+  <!-- стойки 40x40x2 (повёрнуты на 45 град.) -->
+  <rect class="dark" x="343.6" y="968.6" width="12" height="12" transform="rotate(45 349.6 974.6)"/>
+  <rect class="dark" x="144.4" y="968.6" width="12" height="12" transform="rotate(45 150.4 974.6)"/>
+  <rect class="dark" x="343.6" y="769.4" width="12" height="12" transform="rotate(45 349.6 775.4)"/>
+  <rect class="dark" x="144.4" y="769.4" width="12" height="12" transform="rotate(45 150.4 775.4)"/>
+  <!-- направляющие ролики Ø30x20 (смещены на 25° от стоек: 70, 160, 250, 340°) -->
+  <circle class="roller" cx="299.8" cy="738.3" r="4.5"/>
+  <circle class="roller" cx="113.3" cy="825.2" r="4.5"/>
+  <circle class="roller" cx="200.2" cy="1011.7" r="4.5"/>
+  <circle class="roller" cx="386.7" cy="924.8" r="4.5"/>
+  <!-- ушко -->
+  <rect class="dark" x="238" y="873.2" width="24" height="3.6"/>
+
+  <!-- размер Ø980 по ширине плана -->
+  <line class="ext" x1="103" y1="1022" x2="103" y2="1046"/>
+  <line class="ext" x1="397" y1="1022" x2="397" y2="1046"/>
+  <line class="dimline" x1="103" y1="1040" x2="397" y2="1040"/>
+  <line class="dimline" x1="103" y1="1034" x2="103" y2="1046"/>
+  <line class="dimline" x1="397" y1="1034" x2="397" y2="1046"/>
+  <text class="t dim" x="250" y="1031">Ø980</text>
+
+  <!-- размер Ø980 по высоте плана -->
+  <line class="ext" x1="103" y1="1022" x2="78" y2="1022"/>
+  <line class="ext" x1="103" y1="728" x2="78" y2="728"/>
+  <line class="dimline" x1="86" y1="728" x2="86" y2="1022"/>
+  <line class="dimline" x1="80" y1="728" x2="92" y2="728"/>
+  <line class="dimline" x1="80" y1="1022" x2="92" y2="1022"/>
+  <text class="t dim" x="76" y="875" transform="rotate(-90 76 875)">Ø980</text>
+
+  <!-- выноски к плану -->
+  <polyline class="leader" points="520,760 356.1,768.9"/>
+  <circle cx="356.1" cy="768.9" r="2.2" fill="#14181d"/>
+  <text class="t note" x="530" y="757">Стенка шахты Ø1000 (красный пунктир)</text>
+  <text class="t small" x="530" y="775">зазор до люльки 10 мм по радиусу</text>
+
+  <polyline class="leader" points="520,835 386.7,924.8"/>
+  <circle cx="386.7" cy="924.8" r="2.2" fill="#14181d"/>
+  <text class="t note" x="530" y="832">Направляющие ролики: 8 шт. Ø30×20</text>
+  <text class="t small" x="530" y="850">UHMW-PE; 2 яруса z=60 и 560; край — по стенке D1000</text>
+  <text class="t small" x="530" y="868">узел: 2 кронштейна, рычаг 8×16 (150 мм), 2 щёки, оси Ø10 и Ø8, пружина 20 Н/мм</text>
+
+  <polyline class="leader" points="520,900 390,872"/>
+  <circle cx="390" cy="872" r="2.2" fill="#14181d"/>
+  <text class="t note" x="530" y="897">Балки пола 40×40×2,5 — крест</text>
+  <text class="t small" x="530" y="915">пол: диск Ø980, лист 3 мм AISI 201</text>
+
+  <!-- ================= ПРИМЕЧАНИЯ ================= -->
+  <text class="t viewlbl" x="530" y="960">Примечания</text>
+  <text class="t note" x="530" y="983">1. Габарит Ø980×2000 мм; 250 кг всего: люлька 74,4,</text>
+  <text class="t note" x="530" y="1002">   оснастка 2, груз 173,6 кг. Вся люлька — AISI 201;</text>
+  <text class="t note" x="530" y="1021">   ролики — UHMW-PE, пружины 20 Н/мм.</text>
+  <text class="t note" x="530" y="1042">2. Материалы около 16 300 руб. Мин. запас 3,51 (балки).</text>
+
+  <!-- ================= ОСНОВНАЯ НАДПИСЬ ================= -->
+  <rect class="tb" x="1010" y="862" width="340" height="160"/>
+  <line class="tb" x1="1010" y1="907" x2="1350" y2="907"/>
+  <line class="tb" x1="1010" y1="952" x2="1350" y2="952"/>
+  <line class="tb" x1="1010" y1="992" x2="1350" y2="992"/>
+  <line class="tb" x1="1180" y1="992" x2="1180" y2="1022"/>
+
+  <text class="t bold" x="1025" y="889" font-size="20">Люлька Л-250</text>
+  <text class="t small" x="1250" y="889">Лист 1 из 1</text>
+  <text class="t small" x="1025" y="929">Круглая люлька Ø980×2000 для шахты Ø1000</text>
+  <text class="t small" x="1025" y="944">Трубы и листы AISI 201; 8 узлов роликов, цепи Ø6</text>
+  <text class="t small" x="1025" y="975">Масса 74,4 кг; груз 173,6 кг; всего 250 кг</text>
+  <text class="t small" x="1025" y="1013">Мин. запас 3,51</text>
+  <text class="t small" x="1195" y="1013">Зазор 10 мм</text>
+  <text class="t small" x="1025" y="1034">Размеры: мм</text>
+  <text class="t small" x="1195" y="1034">39 тел</text>
+</svg>

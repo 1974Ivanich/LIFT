@@ -1,0 +1,241 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1090" viewBox="0 0 1400 1090">
+  <rect x="0" y="0" width="1400" height="1090" fill="#ffffff"/>
+  <style>
+    .t { font-family: Arial, Helvetica, sans-serif; fill: #14181d; }
+    .title { font-size: 26px; font-weight: 700; }
+    .viewlbl { font-size: 16px; font-weight: 600; }
+    .dim { font-size: 13px; text-anchor: middle; }
+    .note { font-size: 13px; }
+    .small { font-size: 11.5px; }
+    .bold { font-weight: 700; }
+    .outline { fill: none; stroke: #11161c; stroke-width: 3; }
+    .part { fill: #c3ccd6; stroke: #11161c; stroke-width: 1; }
+    .dark { fill: #95a3b2; stroke: #11161c; stroke-width: 1; }
+    .sheet { fill: #f2f5f8; stroke: #11161c; stroke-width: 1.2; }
+    .shaft { fill: #d7dde4; stroke: #11161c; stroke-width: 1; }
+    .band { fill: #5b6b7c; stroke: #11161c; stroke-width: 1; }
+    .roller { fill: #5b86ad; stroke: #11161c; stroke-width: 1; }
+    .chain { fill: none; stroke: #8a2b2b; stroke-width: 1.4; stroke-dasharray: 6 4; }
+    .ghost { fill: none; stroke: #8a2b2b; stroke-width: 1.2; stroke-dasharray: 6 4; }
+    .floor { fill: none; stroke: #7a838d; stroke-width: 1; stroke-dasharray: 10 4; }
+    .dimline { stroke: #14181d; stroke-width: 1; fill: none; }
+    .ext { stroke: #14181d; stroke-width: 0.7; fill: none; }
+    .leader { stroke: #14181d; stroke-width: 1; fill: none; }
+    .border { fill: none; stroke: #14181d; stroke-width: 2; }
+    .tb { fill: none; stroke: #14181d; stroke-width: 1.1; }
+  </style>
+
+  <rect class="border" x="25" y="25" width="1350" height="1040"/>
+  <rect class="border" x="40" y="40" width="1320" height="1010" stroke-width="1"/>
+
+  <text class="t title" x="60" y="72">Люлька Л-250 в шахте Ø1000 — сборочный чертёж</text>
+  <text class="t small" x="60" y="96">Сборка: люлька Ø980×2000 (AISI 201) + шахта Ø1000×1000 (лист 2 мм + лента 30×3). Ролики UHMW-PE Ø30×20, 8 шт. На виде — верхнее положение: дно люльки на 50 мм в шахте; ход 3000 мм.</text>
+
+  <!-- ============ ВИД СПЕРЕДИ: масштаб 0.10, ось x=240, z=0 при y=475 ============ -->
+  <text class="t viewlbl" x="60" y="132">Вид спереди (разрез)</text>
+
+  <!-- шахта: стенка R500..502 (50.0..50.2 px), z=0..1000 (y=375..475) -->
+  <rect class="shaft" x="189.8" y="375" width="0.6" height="100"/>
+  <rect class="shaft" x="289.6" y="375" width="0.6" height="100"/>
+  <!-- лента 30×3 снаружи у пола (R502..505), z=0..30 (y=472..475) -->
+  <rect class="band" x="189.4" y="472" width="0.9" height="3"/>
+  <rect class="band" x="289.7" y="472" width="0.9" height="3"/>
+  <!-- уровень пола (верх шахты, z=1000) -->
+  <line class="floor" x1="100" y1="375" x2="430" y2="375"/>
+  <text class="t small" x="104" y="371">пол (верх шахты z=1000)</text>
+
+  <!-- ЛЮЛЬКА, верхнее положение: дно z=950 (y=380), верх z=2950 (y=180) -->
+  <rect class="sheet" x="195" y="365.7" width="90" height="10"/>
+  <rect class="part" x="191" y="376" width="98" height="4"/>
+  <rect class="dark" x="191" y="375.5" width="98" height="0.5"/>
+  <rect class="part" x="204.8" y="190" width="4" height="186"/>
+  <rect class="part" x="271.2" y="190" width="4" height="186"/>
+  <rect class="part" x="191" y="186" width="98" height="4"/>
+  <rect class="part" x="191" y="274" width="49" height="2"/>
+  <rect class="part" x="240" y="274" width="49" height="2"/>
+  <path class="chain" d="M 191 276 Q 215.5 283 240 276"/>
+  <path class="chain" d="M 240 276 Q 264.5 283 289 276"/>
+  <rect class="dark" x="236" y="180" width="8" height="6"/>
+  <circle cx="240" cy="183" r="1.3" fill="#ffffff" stroke="#11161c" stroke-width="0.9"/>
+
+  <!-- ролики: ярусы от дна 60 (z=1010, y=374) и 560 (z=1510, y=324) -->
+  <rect class="roller" x="190.2" y="372.5" width="3" height="3"/>
+  <rect class="roller" x="190.2" y="322.5" width="3" height="3"/>
+  <rect class="roller" x="286.8" y="372.5" width="3" height="3"/>
+  <rect class="roller" x="286.8" y="322.5" width="3" height="3"/>
+
+  <!-- размер 2000 люльки -->
+  <line class="ext" x1="191" y1="180" x2="130" y2="180"/>
+  <line class="ext" x1="191" y1="380" x2="130" y2="380"/>
+  <line class="dimline" x1="140" y1="180" x2="140" y2="380"/>
+  <line class="dimline" x1="135" y1="180" x2="145" y2="180"/>
+  <line class="dimline" x1="135" y1="380" x2="145" y2="380"/>
+  <text class="t dim" x="133" y="280" transform="rotate(-90 133 280)">2000</text>
+
+  <!-- размер 1000 шахты -->
+  <line class="ext" x1="290.2" y1="375" x2="346" y2="375"/>
+  <line class="ext" x1="290.2" y1="475" x2="346" y2="475"/>
+  <line class="dimline" x1="336" y1="375" x2="336" y2="475"/>
+  <line class="dimline" x1="331" y1="375" x2="341" y2="375"/>
+  <line class="dimline" x1="331" y1="475" x2="341" y2="475"/>
+  <text class="t dim" x="350" y="425" transform="rotate(-90 350 425)">1000</text>
+
+  <!-- дно в шахте 50 мм -->
+  <line class="leader" points="304,367 290,377"/>
+  <text class="t small" x="300" y="363">дно в шахте 50</text>
+
+  <!-- НИЖНЕЕ ПОЛОЖЕНИЕ (опускание 3000): z=-2050..-50 → y=680..480 -->
+  <rect class="ghost" x="191" y="480" width="98" height="200"/>
+  <text class="t small" x="60" y="697">нижнее положение (опускание 3000): дно z=-2050, верх z=-50</text>
+  <text class="t small" x="60" y="711">люлька H=2000 целиком ниже шахты — 2050 мм вдоль двух примыкающих стен</text>
+
+  <!-- размер 3000 хода -->
+  <line class="ext" x1="289" y1="380" x2="400" y2="380"/>
+  <line class="ext" x1="289" y1="680" x2="400" y2="680"/>
+  <line class="dimline" x1="390" y1="380" x2="390" y2="680"/>
+  <line class="dimline" x1="385" y1="380" x2="395" y2="380"/>
+  <line class="dimline" x1="385" y1="680" x2="395" y2="680"/>
+  <text class="t dim" x="404" y="530" transform="rotate(-90 404 530)">ход 3000</text>
+
+  <!-- ============ ПЛАН: масштаб 0.22, центр (215, 890) ============ -->
+  <text class="t viewlbl" x="60" y="737">План (вид сверху)</text>
+  <text class="t small" x="60" y="752">Люлька и шахта соосны (D980 в D1000): зазор 10 мм по радиусу</text>
+  <circle class="sheet" cx="215" cy="890" r="107.8"/>
+  <circle class="outline" cx="215" cy="890" r="110"/>
+  <circle class="band" cx="215" cy="890" r="111.1" fill="none" stroke="#5b6b7c" stroke-width="2"/>
+  <circle class="part" cx="215" cy="890" r="107.8"/>
+  <circle class="sheet" cx="215" cy="890" r="99"/>
+  <!-- балки 40x40x2,5 крестом -->
+  <rect class="part" x="107.2" y="885.6" width="215.6" height="8.8"/>
+  <rect class="part" x="210.6" y="786.6" width="8.8" height="103.4"/>
+  <rect class="part" x="210.6" y="890" width="8.8" height="103.4"/>
+  <!-- стойки 45/135/225/315 -->
+  <rect class="dark" x="283.7" y="958.7" width="8.8" height="8.8" transform="rotate(45 288.1 963.1)"/>
+  <rect class="dark" x="137.5" y="958.7" width="8.8" height="8.8" transform="rotate(45 141.9 963.1)"/>
+  <rect class="dark" x="283.7" y="812.5" width="8.8" height="8.8" transform="rotate(45 288.1 816.9)"/>
+  <rect class="dark" x="137.5" y="812.5" width="8.8" height="8.8" transform="rotate(45 141.9 816.9)"/>
+  <!-- ролики Ø30 на R484,9, углы 70/160/250/340 -->
+  <circle class="roller" cx="251.5" cy="789.7" r="3.3"/>
+  <circle class="roller" cx="114.7" cy="853.5" r="3.3"/>
+  <circle class="roller" cx="178.5" cy="990.3" r="3.3"/>
+  <circle class="roller" cx="315.3" cy="926.5" r="3.3"/>
+  <!-- цепи в проёмах -->
+  <path class="chain" d="M 215 786.6 Q 252 890 215 993.4"/>
+  <path class="chain" d="M 215 786.6 Q 178 890 215 993.4"/>
+  <!-- ушко -->
+  <rect class="dark" x="206.2" y="888.7" width="17.6" height="2.6"/>
+
+  <!-- ============ СПЕЦИФИКАЦИЯ ============ -->
+  <g id="spec">
+    <text class="t viewlbl" x="530" y="130">Спецификация сборочной единицы «Люлька Л-250»</text>
+    <rect class="tb" x="530" y="140" width="725" height="24"/>
+    <text class="t small bold" x="536" y="157">Поз.</text>
+    <text class="t small bold" x="576" y="157">Наименование</text>
+    <text class="t small bold" x="905" y="157">Материал</text>
+    <text class="t small bold" x="1045" y="157">Кол.</text>
+    <text class="t small bold" x="1105" y="157">Масса, кг</text>
+    <g class="t small">
+      <text x="536" y="181">1</text><text x="576" y="181">Кольцевая рама низа, труба 40×40×2,5 гнутая, R=470</text><text x="905" y="181">AISI 201</text><text x="1045" y="181">1</text><text x="1105" y="181">8,7</text>
+      <line class="tb" x1="530" y1="188" x2="1255" y2="188"/>
+      <text x="536" y="205">2</text><text x="576" y="205">Кольцевая рама верха, труба 40×40×2,5 гнутая, R=470</text><text x="905" y="205">AISI 201</text><text x="1045" y="205">1</text><text x="1105" y="205">8,7</text>
+      <line class="tb" x1="530" y1="212" x2="1255" y2="212"/>
+      <text x="536" y="229">3</text><text x="576" y="229">Стойка 40×40×2, L=1860</text><text x="905" y="229">AISI 201</text><text x="1045" y="229">4</text><text x="1105" y="229">17,8</text>
+      <line class="tb" x1="530" y1="236" x2="1255" y2="236"/>
+      <text x="536" y="253">4</text><text x="576" y="253">Балки пола и балки подъёма 40×40×2,5 (крест)</text><text x="905" y="253">AISI 201</text><text x="1045" y="253">4</text><text x="1105" y="253">11,3</text>
+      <line class="tb" x1="530" y1="260" x2="1255" y2="260"/>
+      <text x="536" y="277">5</text><text x="576" y="277">Пол — диск Ø980, лист 3 мм</text><text x="905" y="277">AISI 201</text><text x="1045" y="277">1</text><text x="1105" y="277">17,8</text>
+      <line class="tb" x1="530" y1="284" x2="1255" y2="284"/>
+      <text x="536" y="301">6</text><text x="576" y="301">Поддон — обечайка Ø900, h=100, лист 2 мм</text><text x="905" y="301">AISI 201</text><text x="1045" y="301">1</text><text x="1105" y="301">4,4</text>
+      <line class="tb" x1="530" y1="308" x2="1255" y2="308"/>
+      <text x="536" y="325">7</text><text x="576" y="325">Поручень 20×20×2: 2 дуги 90° (0…90° и 180…270°), z=1040</text><text x="905" y="325">AISI 201</text><text x="1045" y="325">1</text><text x="1105" y="325">1,7</text>
+      <line class="tb" x1="530" y1="332" x2="1255" y2="332"/>
+      <text x="536" y="349">8</text><text x="576" y="349">Ушко подъёма, плита 12×80×60, отв. Ø26</text><text x="905" y="349">AISI 201</text><text x="1045" y="349">1</text><text x="1105" y="349">0,4</text>
+      <line class="tb" x1="530" y1="356" x2="1255" y2="356"/>
+      <text x="536" y="373">9</text><text x="576" y="373">Узел ролика: кронштейны, рычаг 8×16, щёки, оси</text><text x="905" y="373">AISI 201</text><text x="1045" y="373">8</text><text x="1105" y="373">3,1</text>
+      <line class="tb" x1="530" y1="380" x2="1255" y2="380"/>
+      <text x="576" y="394">и пружина 20 Н/мм (0,39 кг/узел)</text>
+      <line class="tb" x1="530" y1="400" x2="1255" y2="400"/>
+      <text x="536" y="417">10</text><text x="576" y="417">Ролик Ø30×20 (ярусы от дна 60 и 560)</text><text x="905" y="417">UHMW-PE</text><text x="1045" y="417">8</text><text x="1105" y="417">0,11</text>
+      <line class="tb" x1="530" y1="424" x2="1255" y2="424"/>
+      <text x="536" y="441">11</text><text x="576" y="441">Цепь Ø6 в проёме поручня (провис 90 мм)</text><text x="905" y="441">AISI 201</text><text x="1045" y="441">2</text><text x="1105" y="441">0,30</text>
+      <line class="tb" x1="530" y1="448" x2="1255" y2="448"/>
+      <text x="536" y="465">12</text><text x="576" y="465">Ушко цепи, плита 24×8×20, отв. Ø8</text><text x="905" y="465">AISI 201</text><text x="1045" y="465">4</text><text x="1105" y="465">0,11</text>
+      <line class="tb" x1="530" y1="472" x2="1255" y2="472"/>
+      <text x="536" y="490" class="bold">Итого люлька: 74,4 кг</text>
+      <line class="tb" x1="530" y1="498" x2="1255" y2="498"/>
+      <text x="536" y="514">13</text><text x="576" y="514">Обечайка шахты Ø1000×1000, лист 2 мм (наруж. Ø1004)</text><text x="905" y="514">AISI 201</text><text x="1045" y="514">1</text><text x="1105" y="514">49,4</text>
+      <line class="tb" x1="530" y1="522" x2="1255" y2="522"/>
+      <text x="536" y="538">14</text><text x="576" y="538">Лента 30×3, L=3166 (D1010)</text><text x="905" y="538">AISI 201</text><text x="1045" y="538">1</text><text x="1105" y="538">2,2</text>
+      <line class="tb" x1="530" y1="546" x2="1255" y2="546"/>
+      <text x="536" y="564" class="bold">Итого шахта: 51,6 кг</text>
+    </g>
+    <rect class="tb" x="530" y="140" width="725" height="432"/>
+    <line class="tb" x1="570" y1="140" x2="570" y2="572"/>
+    <line class="tb" x1="895" y1="140" x2="895" y2="572"/>
+    <line class="tb" x1="1035" y1="140" x2="1035" y2="572"/>
+    <line class="tb" x1="1090" y1="140" x2="1090" y2="572"/>
+  </g>
+
+  <!-- ============ ТАБЛИЦА СВАРНЫХ ШВОВ ============ -->
+  <text class="t viewlbl" x="530" y="602">Сварные соединения (AISI 201, полуавтомат/аргон)</text>
+  <text class="t small bold" x="536" y="627">Соединение</text>
+  <text class="t small bold" x="806" y="627">Шов</text>
+  <text class="t small bold" x="950" y="627">Кол.</text>
+  <text class="t small bold" x="1010" y="627">L, мм</text>
+  <text class="t small bold" x="1090" y="627">Катет, мм</text>
+  <text class="t small bold" x="1175" y="627">Проверка</text>
+  <line class="tb" x1="530" y1="634" x2="1255" y2="634"/>
+  <g class="t small">
+    <text x="536" y="652">Ушко подъёма — балки подъёма</text><text x="806" y="652">плоский</text><text x="950" y="652">2</text><text x="1010" y="652">80</text><text x="1090" y="652">4</text><text x="1175" y="652">SF 44</text>
+    <line class="tb" x1="530" y1="660" x2="1255" y2="660"/>
+    <text x="536" y="678">Кольца — балки (крест) и стойки</text><text x="806" y="678">угловой, 2 ст.</text><text x="950" y="678">12</text><text x="1010" y="678">80</text><text x="1090" y="678">4</text><text x="1175" y="678">по расчёту</text>
+    <line class="tb" x1="530" y1="686" x2="1255" y2="686"/>
+    <text x="536" y="704">Пол 3 мм — кольцо и балки</text><text x="806" y="704">угловой, сплошн.</text><text x="950" y="704">1</text><text x="1010" y="704">~2900</text><text x="1090" y="704">3</text><text x="1175" y="704">—</text>
+    <line class="tb" x1="530" y1="712" x2="1255" y2="712"/>
+    <text x="536" y="730">Поручень и ушки цепей — к стойкам</text><text x="806" y="730">угловой</text><text x="950" y="730">8</text><text x="1010" y="730">40</text><text x="1090" y="730">3</text><text x="1175" y="730">—</text>
+    <line class="tb" x1="530" y1="738" x2="1255" y2="738"/>
+    <text x="536" y="756">Кронштейны узлов; лента — обечайка</text><text x="806" y="756">угловой</text><text x="950" y="756">16+2</text><text x="1010" y="756">28/1000</text><text x="1090" y="756">3–4</text><text x="1175" y="756">—</text>
+    <line class="tb" x1="530" y1="764" x2="1255" y2="764"/>
+  </g>
+  <rect class="tb" x="530" y="610" width="725" height="154"/>
+  <line class="tb" x1="800" y1="610" x2="800" y2="764"/>
+  <line class="tb" x1="940" y1="610" x2="940" y2="764"/>
+  <line class="tb" x1="1000" y1="610" x2="1000" y2="764"/>
+  <line class="tb" x1="1080" y1="610" x2="1080" y2="764"/>
+  <line class="tb" x1="1165" y1="610" x2="1165" y2="764"/>
+
+  <!-- ============ ПРИМЕЧАНИЯ ============ -->
+  <text class="t viewlbl" x="530" y="792">Примечания</text>
+  <g class="t note">
+    <text x="530" y="814">1. Все детали — AISI 201; ролики — UHMW-PE. Размеры в мм.</text>
+    <text x="530" y="833">2. Масса 250 кг: люлька 74,4 + оснастка 2,0 + груз 173,6 кг.</text>
+    <text x="530" y="852">3. Люлька: трубы 48,6 + листы 22,2 + узлы и цепи 3,6 кг.</text>
+    <text x="530" y="871">4. Верхнее положение: дно люльки на z=950 — в шахте остаётся 50 мм.</text>
+    <text x="530" y="890">5. Ход тали 3000 мм: нижнее положение — дно z=-2050, верх z=-50;</text>
+    <text x="530" y="909">   люлька H=2000 целиком ниже шахты — 2050 мм вдоль двух стен.</text>
+    <text x="530" y="928">6. Шахта z=0..1000 (верх — пол): обечайка Ø1000×1000, лист 2 мм</text>
+    <text x="530" y="947">   (наруж. Ø1004), лента 30×3 у пола снаружи (Ø1010).</text>
+    <text x="530" y="966">7. Ролики: ярусы от дна 60 и 560; в верхнем положении выше шахты</text>
+    <text x="530" y="985">   (z=1010 и 1510); пружина 20 Н/мм, натяг 80 Н, рычаг 150 мм.</text>
+    <text x="530" y="1004">8. Шахта направляет при опускании 510…1010 мм (оба яруса в ней);</text>
+    <text x="530" y="1023">   ниже 1010 мм люлька идёт вдоль двух стен без направляющих.</text>
+    <text x="530" y="1042">9. Зазор 10 мм; наклон в верхнем положении — до 0,29° (пуск ≥ 3,3 с).</text>
+  </g>
+
+  <!-- ============ ОСНОВНАЯ НАДПИСЬ ============ -->
+  <rect class="tb" x="1010" y="862" width="340" height="160"/>
+  <line class="tb" x1="1010" y1="907" x2="1350" y2="907"/>
+  <line class="tb" x1="1010" y1="952" x2="1350" y2="952"/>
+  <line class="tb" x1="1010" y1="992" x2="1350" y2="992"/>
+  <line class="tb" x1="1180" y1="992" x2="1180" y2="1022"/>
+  <text class="t bold" x="1025" y="889" font-size="20">Сборка Л-250</text>
+  <text class="t small" x="1250" y="889">Лист 1 из 1</text>
+  <text class="t small" x="1025" y="929">Люлька Ø980×2000 и шахта Ø1000×1000</text>
+  <text class="t small" x="1025" y="944">Ход 3000; дно в шахте 50 мм; ниже 2050 вдоль стен</text>
+  <text class="t small" x="1025" y="975">Масса люльки 74,4 кг; шахта 51,6 кг</text>
+  <text class="t small" x="1025" y="1013">Мин. запас 3,51</text>
+  <text class="t small" x="1195" y="1013">Груз 173,6 кг</text>
+  <text class="t small" x="1025" y="1034">Размеры: мм</text>
+  <text class="t small" x="1195" y="1034">41 тело</text>
+</svg>
