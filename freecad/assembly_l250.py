@@ -9,7 +9,8 @@ import os
 import FreeCAD as App
 import Part
 
-OUT_DIR = os.path.dirname(os.path.abspath(__file__))
+OUT_DIR = os.environ.get("LIFT_OUT_DIR", os.path.dirname(os.path.abspath(__file__)))
+SRC_DIR = os.path.dirname(os.path.abspath(__file__))
 TOL = 0.005
 
 H_SHAFT = 1000.0     # высота шахты
@@ -22,8 +23,8 @@ Z_LOW_BOT = Z_TOP_BOT - TRAVEL    # -2050
 Z_LOW_TOP = Z_LOW_BOT + H_CRADLE  # -50
 SHIFT = Z_TOP_BOT
 
-doc_l = App.openDocument(os.path.join(OUT_DIR, "lulka_250.FCStd"))
-doc_s = App.openDocument(os.path.join(OUT_DIR, "cilindr_1000.FCStd"))
+doc_l = App.openDocument(os.path.join(SRC_DIR, "lulka_250.FCStd"))
+doc_s = App.openDocument(os.path.join(SRC_DIR, "cilindr_1000.FCStd"))
 shapes_l = [(o.Label, getattr(o, "Material", ""), o.Shape.copy()) for o in doc_l.Objects
             if o.TypeId == "Part::Feature" and len(o.Shape.Solids) > 0]
 shapes_s = [(o.Label, getattr(o, "Material", ""), o.Shape.copy()) for o in doc_s.Objects
@@ -117,30 +118,34 @@ for r in rollers:
 print("макс. радиус роликов: %.2f мм (стенка R%.1f): зазор %.2f мм" %
       (r_roll_max, r_wall_in, r_wall_in - r_roll_max))
 print("выход роликов за контур люльки: 10 мм (R500 - R490)")
+R_ROLL = 15.0
+print("полное нахождение ролика в шахте: 15 <= h_абс + z <= 1000 - 15 (радиус ролика 15 мм)")
 for zt in (56.0, 560.0):
-    print("ярус (мест. z=%.0f): в верхнем положении абс. z=%.0f (край %.0f..%.0f); в шахте при опускании от %.0f до %.0f мм" %
-          (zt, SHIFT + zt, SHIFT + zt - 15.0, SHIFT + zt + 15.0,
-           max(0.0, SHIFT + zt - H_SHAFT), SHIFT + zt))
-print("в верхнем положении нижний ярус в шахте: абс. z=941..971 (полностью под кромкой z=1000)")
-print("оба яруса в шахте одновременно: опускание %.0f…%.0f мм (окно %.0f мм)" %
-      (SHIFT + 560.0 - H_SHAFT, SHIFT + 56.0 - 15.0, (SHIFT + 56.0 - 15.0) - (SHIFT + 560.0 - H_SHAFT)))
-print("верх люльки проходит низ шахты (полное выведение из шахты): опускание %.0f мм" %
-      (Z_TOP_TOP - H_SHAFT))
-print("после выхода люлька идёт вниз вдоль двух стен: %.0f мм (~2 м)" %
-      (Z_LOW_BOT * -1.0))
+    s_in = SHIFT + zt - (H_SHAFT - R_ROLL)
+    s_out = SHIFT + zt - R_ROLL
+    print("ярус (мест. z=%.0f): в верхнем положении абс. z=%.0f (край %.0f..%.0f); полностью в шахте при опускании %.0f…%.0f мм" %
+          (zt, SHIFT + zt, SHIFT + zt - R_ROLL, SHIFT + zt + R_ROLL, s_in, s_out))
+print("в верхнем положении нижний ярус на абс. z=%.0f (край %.0f..%.0f): НЕ полностью в шахте (кромка z=1000)" %
+      (SHIFT + 56.0, SHIFT + 56.0 - R_ROLL, SHIFT + 56.0 + R_ROLL))
+print("оба яруса полностью в шахте одновременно: опускание %.0f…%.0f мм (окно %.0f мм)" %
+      (SHIFT + 560.0 - (H_SHAFT - R_ROLL), SHIFT + 56.0 - R_ROLL,
+       (SHIFT + 56.0 - R_ROLL) - (SHIFT + 560.0 - (H_SHAFT - R_ROLL))))
+print("верх люльки проходит верхнюю кромку шахты z=1000 при опускании %.0f мм; полностью выведена из шахты (верх ниже z=0) при опускании %.0f мм" %
+      (Z_TOP_TOP - H_SHAFT, Z_TOP_TOP))
+print("после выхода люлька идёт вниз вдоль двух стен: %.0f мм (~2 м)" % (-Z_LOW_BOT))
 
 # --- 3. Раскачивание ---
 print("\n=== 3. РАСКАЧИВАНИЕ (верхнее положение, дно в шахте на 50 мм) ===", flush=True)
-V = 10.0 / 60.0
 g = 9.81
-ta = 0.3
-a = V / ta
-th_eq = math.atan(a / g)
+# Боковое ускорение задаётся ОТДЕЛЬНО: вертикальный подъём 10 м/мин его не создаёт.
+A_HORIZONTAL = float(os.environ.get("A_HORIZONTAL", "1.0"))
+th_eq = math.atan2(A_HORIZONTAL, g)
 th_deg = math.degrees(th_eq)
 z_pivot = 1970.0          # местный z центра отверстия ушка
 pivot = App.Vector(0, 0, z_pivot)
 axis_y = App.Vector(0, 1, 0)
-print("разгон %.1f с: a=%.2f м/с2, угол наклона %.2f град" % (ta, a, th_deg))
+print("боковое ускорение A_HORIZONTAL=%.2f м/с2 задано отдельно: равновесный угол наклона %.2f град (идеализированная оценка)" %
+      (A_HORIZONTAL, th_deg))
 
 pts_cradle = []
 print("облако точек люльки для наклона...", flush=True)
@@ -191,20 +196,22 @@ print("предельный угол по контуру в шахте (без �
       (th_fit, abs(p2.x) - 490.0))
 
 # направляющие: ярусы 56 и 560 (разнос 504), k=20 Н/мм, пружина с натягом 80 Н
-H_in = 250.0 * a
+H_in = 250.0 * A_HORIZONTAL
 k_spring = 20.0
 z_cg_loc = 559.0
 z1_loc, z2_loc = 56.0, 560.0
 P_up = H_in * (z_cg_loc - z1_loc) / (z2_loc - z1_loc)
 P_dn = H_in - P_up
-P_roll = P_up / 2.0          # нагружены 2 ролика из 4 на ярусе
+P_roll = P_up / 2.0          # нагружены 2 ролика из 4 на ярусе (оценка, не подтверждено)
 deflect = P_roll / k_spring
-print("ярусы 56 и 560 (разнос %.0f мм), k=%.0f Н/мм, натяг 80 Н: H=%.0f Н; P_верх=%.0f Н, P_низ=%.0f Н" %
+print("ярусы 56 и 560 (разнос %.0f мм), k=%.0f Н/мм, натяг 80 Н: H=%.0f Н; P_верх=%.0f Н, P_низ=%.0f Н (оценка, не подтверждено)" %
       (z2_loc - z1_loc, k_spring, H_in, P_up, P_dn))
-print("при обоих ярусах в шахте: на ролик %.1f Н (2 из 4), прогиб %.2f мм; Rmax=%.1f мм; зазор %.1f мм" %
+print("при обоих ярусах в шахте: оценка на ролик %.1f Н (2 из 4), прогиб %.2f мм (не подтверждено); Rmax=%.1f мм; зазор %.1f мм" %
       (P_roll, deflect, r_cradle + deflect, r_wall_in - r_cradle - deflect))
+if r_wall_in - r_cradle - deflect < 0.0:
+    print("ВНИМАНИЕ: упрощённая схема даёт отрицательный остаток зазора — схема несостоятельна, контакт не подтверждён")
 P_top_roll = H_in / 2.0
-print("в верхнем положении (один нижний ярус в шахте): на ролик %.1f Н, прогиб %.2f мм, зазор %.1f мм" %
+print("в верхнем положении (один нижний ярус в шахте): оценка на ролик %.1f Н, прогиб %.2f мм, зазор %.1f мм (не подтверждено)" %
       (P_top_roll, P_top_roll / k_spring, r_wall_in - r_cradle - P_top_roll / k_spring))
 print("в нижнем положении люлька полностью ниже шахты: идёт вдоль двух стен")
 

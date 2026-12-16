@@ -10,10 +10,11 @@
 # контакт, жёсткость пружин и рычагов здесь не моделируются.
 # Запуск: freecadcmd.exe freecad/calc_guides_2000.py
 import math
+import os
 
 M_TOTAL = 250.0
 V = 10.0 / 60.0           # скорость вертикального подъёма, м/с (справочно)
-A_HORIZONTAL = 1.0        # м/с2, боковое ускорение задаётся отдельно
+A_HORIZONTAL = float(os.environ.get("A_HORIZONTAL", "1.0"))  # м/с2, боковое ускорение задаётся отдельно
 H = M_TOTAL * A_HORIZONTAL  # 250 Н — боковая инерционная сила (оценка)
 Z_CG = 560.0
 H_CRADLE = 2000.0

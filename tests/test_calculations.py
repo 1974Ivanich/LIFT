@@ -6,10 +6,13 @@
 Тесты проверяют воспроизводимость чисел и согласованность моделей, а не
 безопасность конструкции: расчётные оценки остаются предварительными.
 """
+import os
 import pathlib
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -24,11 +27,47 @@ def run_script(name, *args):
     return proc
 
 
-def run_ok(name, *args):
-    proc = run_script(name, *args)
+def run_ok(name, *args, env=None):
+    proc = subprocess.run(
+        [sys.executable, str(FREECAD / name), *args],
+        cwd=str(ROOT), capture_output=True, text=True, encoding="utf-8", timeout=120,
+        env=env,
+    )
     if proc.returncode != 0:
         raise AssertionError(f"{name} failed rc={proc.returncode}\n{proc.stdout}\n{proc.stderr}")
     return proc.stdout
+
+
+def find_freecadcmd():
+    cand = os.environ.get("FREECADCMD")
+    if cand and pathlib.Path(cand).exists():
+        return cand
+    for p in (r"C:\Program Files\FreeCAD 26.3\bin\freecadcmd.exe",):
+        if pathlib.Path(p).exists():
+            return p
+    return shutil.which("freecadcmd") or shutil.which("FreeCADCmd")
+
+
+def run_freecad(name, env_extra=None, out_dir=None):
+    fc = find_freecadcmd()
+    if not fc:
+        raise unittest.SkipTest("FreeCADCmd недоступен")
+    env = os.environ.copy()
+    env["PYTHONIOENCODING"] = "utf-8"
+    if env_extra:
+        env.update(env_extra)
+    if out_dir:
+        env["LIFT_OUT_DIR"] = str(out_dir)
+    proc = subprocess.run([fc, str(FREECAD / name)], cwd=str(ROOT),
+                          capture_output=True, timeout=300, env=env)
+    if proc.returncode != 0:
+        raise AssertionError(f"{name} (FreeCAD) failed rc={proc.returncode}\n{proc.stderr[-2000:]}")
+    for enc in ("utf-8", "cp1251"):
+        try:
+            return proc.stdout.decode(enc)
+        except UnicodeDecodeError:
+            continue
+    return proc.stdout.decode("utf-8", "replace")
 
 
 class EmergencyBrakingTests(unittest.TestCase):
@@ -99,6 +138,44 @@ class CylinderBandTests(unittest.TestCase):
         self.assertIn("-1.535", out)
         self.assertNotIn("N=69.1", out)
         self.assertNotIn("растяжение ленты", out)
+
+
+class ZeroLateralAccelerationTests(unittest.TestCase):
+    def test_zero_lateral_all_scripts_no_crash(self):
+        env = os.environ.copy()
+        env["A_HORIZONTAL"] = "0"
+        lulka = run_ok("calc_lulka.py", env=env)
+        guides = run_ok("calc_guides_2000.py", env=env)
+        susp = run_ok("calc_suspension_free.py", env=env)
+        contact = run_ok("calc_guide_contact.py", env=env)
+        self.assertIn("H=0 Н", lulka)
+        self.assertIn("нулевая", lulka)
+        self.assertIn("H=0 Н", guides)
+        self.assertIn("A_HORIZONTAL=0.00", susp)
+        self.assertIn("0.000 град", contact)
+
+
+class AsymmetricLoadTests(unittest.TestCase):
+    def test_transform_consistency_zero_lateral(self):
+        out = run_freecad("calc_asymmetric_load.py", {"A_HORIZONTAL": "0"})
+        self.assertNotIn("ошибка преобразования", out)
+        self.assertRegex(out, r"(?m)^\s*0\.0,\s*0\.0,\s*0\.000,\s*490\.0,\s*10\.0\s*$")
+
+    def test_transform_consistency_with_lateral(self):
+        out = run_freecad("calc_asymmetric_load.py")
+        self.assertNotIn("ошибка преобразования", out)
+        self.assertRegex(out, r"(?m)^\s*0\.0,\s*0\.0,\s*5\.820,")
+
+
+class AssemblyTests(unittest.TestCase):
+    def test_assembly_guide_window_and_exit(self):
+        with tempfile.TemporaryDirectory() as td:
+            out = run_freecad("assembly_l250.py", {"A_HORIZONTAL": "1"}, out_dir=td)
+        self.assertIn("525…991", out)
+        self.assertIn("окно 466", out)
+        self.assertIn("2950", out)
+        self.assertIn("НЕ полностью в шахте", out)
+        self.assertNotIn("510…991", out)
 
 
 if __name__ == "__main__":
