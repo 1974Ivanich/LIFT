@@ -1,11 +1,14 @@
-# Шахта-цилиндр D=1000, H=1000: стенка лист 2 мм AISI 201, снизу снаружи
-# силовая лента 30x3 AISI 201 (наружный D1010), приварена сплошным швом по двум кромкам.
+# Шахта-цилиндр D=1000, H=1420: стенка лист 2 мм AISI 201, без лент.
+# Устойчивость обеспечивают 8 верхних анкеров (к перекрытию/балке) и 8 нижних
+# (к полу) — площадки 80x80x5 через 45 град, анкеры М12; низ стенки приварен
+# к полу швом 3 мм по периметру.
 # Вся конструкция AISI 201 (снаружи гидроизоляция).
 # Устойчивость стенки: Ritz по Доннеллу (мембрана + изгиб), низ защемлён,
-# верх свободен. Базис — полиномы Лежандра (устойчивая матрица).
-# Лента на высоте 30 мм: растяжение совместно со стенкой (t=2+3) — УСЛОВНОЕ
-# допущение, сварные швы и передача усилия не проверены; изгиб — сумма
-# жёсткостей слоёв (без совместной работы), консервативно.
+# верх: свободен (без анкеров), опёрт (w=0, 8 анкеров) или защемлён (оценка).
+# Почему 8 анкеров дают w=0 на верхней кромке: для любой окружной гармоники
+# n=2..12 сумма cos^2(n*45*i) по 8 анкерам не меньше 4 из 8, то есть анкеры
+# стоят в пучностях не менее чем половины волн; форма с нулями во всех 8 точках
+# невозможна. Локальные формы между анкерами (n>=8) имеют больший запас.
 # Глина: gamma=19 кН/м3, phi=20°, Ka=0.49, c=0; давление растёт от 0 (верх) до pmax (низ).
 # Запуск: freecadcmd.exe freecad/calc_cylinder_ring.py
 import math
@@ -17,11 +20,11 @@ Rp = 310.0
 rho201 = 7.86e-6
 P201 = 180.0
 R = 500.0
-H = 1000.0
+H = 1420.0
 gamma = 19e-6
 phi = 20.0
 Ka = math.tan(math.radians(45.0 - phi / 2.0))**2
-pmax = gamma * Ka * H            # Н/мм2 (9.32 кПа)
+pmax = gamma * Ka * H            # Н/мм2 (13.23 кПа)
 p_water = 9.81e-3                # дополнительный напор воды 1 м
 
 L = [np.polynomial.legendre.Legendre.basis(k) for k in range(30)]
@@ -34,9 +37,19 @@ def pval(k, x):
     return L[k](s), 2.0 * L1[k](s), 4.0 * L2[k](s)
 
 
-def w_basis(k, x):
+def w_basis(k, x, top_mode="free"):
     p, p1, p2 = pval(k, x)
-    return x**2 * p, (2.0 * x * p + x**2 * p1) / H, (2.0 * p + 4.0 * x * p1 + x**2 * p2) / H**2
+    if top_mode == "clamped":
+        f = x**2 * (1.0 - x)**2
+        f1 = 2.0 * x * (1.0 - x) * (1.0 - 2.0 * x)
+        f2 = 2.0 * (1.0 - 6.0 * x + 6.0 * x**2)
+    elif top_mode == "simple":
+        f = x**2 * (1.0 - x)
+        f1 = 2.0 * x - 3.0 * x**2
+        f2 = 2.0 - 6.0 * x
+    else:
+        f, f1, f2 = x**2, 2.0 * x, 2.0
+    return f * p, (f1 * p + f * p1) / H, (f2 * p + 2.0 * f1 * p1 + f * p2) / H**2
 
 
 def u_basis(k, x):
@@ -49,21 +62,18 @@ def v_basis(k, x):
     return x * p, (p + x * p1) / H
 
 
-def critical_lambda(t, n, band_t=0.0, band_xi=0.3, nf=12, nu_basis=12, nv_basis=12, ng=120):
-    """lambda = p_кр / pmax для стенки толщиной t, n волн, треугольная нагрузка.
-    band_t > 0: лента высотой band_xi*H на высоте от низа."""
+def critical_lambda(t, n, nf=12, nu_basis=12, nv_basis=12, ng=120, top_mode="free"):
+    """lambda = p_кр / pmax для стенки толщиной t, n волн, треугольная нагрузка."""
     xi, wq = np.polynomial.legendre.leggauss(ng)
     xi = (xi + 1.0) / 2.0
     wq = wq / 2.0
-    tloc = np.array([t + (band_t if x < band_xi else 0.0) for x in xi])
-    tb = np.array([(band_t if x < band_xi else 0.0) for x in xi])
-    Dloc = E * (t**3 + tb**3) / (12.0 * (1.0 - nu**2))
+    Dloc = E * t**3 / (12.0 * (1.0 - nu**2))
     Nf, Nu, Nv = nf, nu_basis, nv_basis
     N = Nf + Nu + Nv
 
     W = np.zeros((Nf, ng)); W2 = np.zeros((Nf, ng))
     for i in range(Nf):
-        W[i], _, W2[i] = w_basis(i, xi)
+        W[i], _, W2[i] = w_basis(i, xi, top_mode)
 
     K_b = np.zeros((Nf, Nf))
     G = np.zeros((Nf, Nf))
@@ -77,7 +87,7 @@ def critical_lambda(t, n, band_t=0.0, band_xi=0.3, nf=12, nu_basis=12, nv_basis=
 
     K_m = np.zeros((N, N))
     for g in range(ng):
-        F = E * tloc[g] * math.pi * R / (2.0 * (1.0 - nu**2))
+        F = E * t * math.pi * R / (2.0 * (1.0 - nu**2))
         wqg = wq[g] * F * H
         Bx = np.zeros(N); E0 = np.zeros(N); G0 = np.zeros(N)
         for i in range(Nf):
@@ -99,65 +109,56 @@ def critical_lambda(t, n, band_t=0.0, band_xi=0.3, nf=12, nu_basis=12, nv_basis=
     return float(ev.min())
 
 
-def lam_best(t, band_t=0.0, band_w=0.0):
+def lam_best(t, top_mode):
     best = None
-    for n in (2, 3, 4, 5):
-        lam = critical_lambda(t, n, band_t=band_t, band_xi=band_w / H)
+    for n in (2, 3, 4, 5, 6, 8, 10, 12):
+        lam = critical_lambda(t, n, top_mode=top_mode)
         if best is None or lam < best[1]:
             best = (n, lam)
     return best
 
 
-print("=== УСТОЙЧИВОСТЬ СТЕНКИ (AISI 201, E=197 ГПа) ===")
-print("модель: одна лента 30x3 (два кольца 50x3 не моделируются); формы n=2..5; сходимость и швы не проверены")
+print("=== УСТОЙЧИВОСТЬ СТЕНКИ ЦИЛИНДРА D1000, H=1420 (AISI 201, E=197 ГПа) ===")
+print("модель: низ защемлён (приварен к полу); лент нет; верх: свободен / опёрт на 8 анкеров / защемлён;")
+print("формы n=2..12; сходимость Ritz и швы не проверены (оценка).")
 print("Грунт: Ka=%.3f, pmax=%.2f кПа; с водой 1 м: p=%.2f кПа" %
       (Ka, pmax * 1000.0, (pmax + p_water) * 1000.0))
 
 T_WALL = 2.0
-BAND_W = 30.0
-BAND_T = 3.0
-for title, t, bw in (("стенка 2 мм, низ защемлён (без ленты)", 2.0, 0.0),
-                     ("стенка 2 мм + лента 30x3, низ защемлён (условная совместная работа, швы не проверены)", 2.0, BAND_W)):
-    n, lam = lam_best(t, BAND_T if bw else 0.0, bw)
+for title, tmode in (("без анкеров, верх свободен (не проходит)", "free"),
+                     ("8 верхних анкеров, верх опёрт (принято)", "simple"),
+                     ("8 верхних анкеров, верх защемлён (оценка сверху)", "clamped")):
+    n, lam = lam_best(T_WALL, tmode)
     sf_water = lam * pmax / (pmax + p_water)
-    sig = pmax * 1000.0 / (2.0 * t)
-    print("%s: lambda=%.2f (n=%d); SF грунт=%.2f; SF с водой=%.2f; sig стенки=%.2f МПа (SF=%.0f)" %
+    sig = pmax * 1000.0 / (2.0 * T_WALL)
+    print("стенка 2 мм, %s: lambda=%.2f (n=%d); SF грунт=%.2f; SF с водой=%.2f; sig стенки=%.2f МПа (SF=%.0f)" %
           (title, lam, n, lam, sf_water, sig, Rp / sig))
 
-print("\n=== ПРОВЕРКА ТОЛЩИНЫ (для справки, без ленты) ===")
-for t in (1.0, 1.5, 2.0, 3.0):
-    n, lam = lam_best(t, 0.0)
-    print("t=%.1f мм: lambda=%.2f (n=%d)" % (t, lam, n))
-
-# --- Лента 30x3 ---
-print("\n=== СИЛОВАЯ ЛЕНТА 30x3 (AISI 201) ===")
-sig_band = pmax * (R + T_WALL) / BAND_T       # кольцевое сжатие на низу (p=pmax)
-print("кольцевое сжатие на низу (p=pmax): |sig|=%.2f МПа; SF=%.0f" % (sig_band, Rp / sig_band))
-# Лента приварена к стенке по двум кромкам. Для отдельной оценки усилия
-# интегрируем фактическое треугольное давление по нижней зоне оболочки:
-# глубина y отсчитывается от поверхности, лента занимает y=H-BAND_W...H.
-# Равновесие полуокружности при равномерном внешнем давлении p:
-#   результирующая давления = 2*p*B*R, её уравновешивают два сечения кольца,
-#   поэтому усилие в каждом сечении N = p*B*R (окружное СЖАТИЕ, не растяжение).
-# Модуль силы для идеализированного отдельного кольца: около 138 Н.
-# Совместная работа стенки и ленты, передача усилия через два шва и
-# распределение по окружности — НЕ рассчитаны (см. docs/10-mechanical-open-verification.md).
-band_top_depth = H - BAND_W
-p_band_top = gamma * Ka * band_top_depth
-p_band_avg = gamma * Ka * (H - BAND_W / 2.0)
-N_band = p_band_avg * BAND_W * (R + T_WALL)   # сжатие в сечении полукольца, Н
-sig_band_ring = -N_band / (BAND_W * BAND_T)    # знак минус: сжатие
-print("давление на верхней границе ленты (глубина %.0f мм): p=%.2f кПа; "
-      "среднее по ленте p=%.2f кПа" %
-      (band_top_depth, p_band_top * 1000.0, p_band_avg * 1000.0))
-print("оценка отдельного кольца: сжатие N=%.1f Н; sig=%.3f МПа (сжатие); "
-      "швы и совместная работа со стенкой не проверены" %
-      (N_band, sig_band_ring))
-
-# --- Масса и цена ---
-print("\n=== МАССА И ЦЕНА (AISI 201, лист 180 руб/кг) ===")
+print("\n=== АНКЕРНЫЕ ПЛОЩАДКИ 80x80x5 И АНКЕРЫ М12 (8 верх + 8 низ = 16 шт.) ===")
+N_PLATE = 16
+P_SIZE, P_T, P_HOLE = 80.0, 5.0, 14.0
+A_hole = math.pi * (P_HOLE / 2.0)**2
+V_plate = (P_SIZE * P_SIZE - A_hole) * P_T
+m_plates = N_PLATE * V_plate * rho201
 m_wall = math.pi * (1000.0 + T_WALL) * T_WALL * H * rho201
-m_band = math.pi * (1000.0 + 2.0 * T_WALL + BAND_T) * BAND_T * BAND_W * rho201
-print("стенка 2 мм: %.1f кг (%.0f руб)" % (m_wall, m_wall * P201))
-print("лента 30x3: %.1f кг (%.0f руб)" % (m_band, m_band * P201))
-print("ИТОГО: %.1f кг, %.0f руб" % (m_wall + m_band, (m_wall + m_band) * P201))
+m_tot = m_wall + m_plates
+print("площадок: %d шт; масса (оценка) %.2f кг; отв. D%.0f под анкер М12" %
+      (N_PLATE, m_plates, P_HOLE))
+print("расположение: 8 шт по окружности через 45 град сверху (z=%.0f..%.0f) и 8 снизу (z=0..%.0f)" %
+      (H - P_T, H, P_T))
+F_soil = 0.5 * pmax * 2.0 * R * H                 # равнодействующая бокового давления, Н
+print("боковое давление грунта (F=%.1f кН) уравновешено кольцевым сжатием стенки;" % (F_soil / 1000.0))
+print("на анкеры — собственная масса шахты ~%.0f кг: %.0f Н на анкер; SF по N_Rd=5 кН > 100" %
+      (m_tot, m_tot * 9.81 / 16.0))
+# сварной шов площадки к стенке: две дуги по 80 мм + два торца по 5 мм
+Lw = 2.0 * 80.0 + 2.0 * P_T
+Aw = 0.7 * 3.0 * Lw
+Fw = Aw * 0.6 * 200.0
+print("шов площадки к стенке (катет 3 мм, периметр %.0f мм): допускаемая нагрузка ~%.0f кН" %
+      (Lw, Fw / 1000.0))
+print("низ стенки приварить к полу швом 3 мм по периметру — тогда низ защемлён")
+
+print("\n=== МАССА И ЦЕНА (AISI 201, лист 180 руб/кг) ===")
+print("стенка 2 мм D1000x%.0f: %.2f кг (%.0f руб)" % (H, m_wall, m_wall * P201))
+print("площадки 16 шт 80x80x5: %.2f кг (%.0f руб)" % (m_plates, m_plates * P201))
+print("ИТОГО шахта (без лент): %.1f кг, %.0f руб" % (m_tot, m_tot * P201))

@@ -6,7 +6,7 @@
 
 Запуск:
     python freecad/check_boundary_conditions.py
-    python freecad/check_boundary_conditions.py --shaft-diameter 1020 --shaft-height 1200
+    python freecad/check_boundary_conditions.py --shaft-diameter 1000 --shaft-height 1420
 """
 import argparse
 import math
@@ -16,11 +16,11 @@ import sys
 def build_parser():
     p = argparse.ArgumentParser(description="Boundary checks for LIFT cylinder and cradle")
     p.add_argument("--shaft-diameter", type=float, default=1000.0)
-    p.add_argument("--shaft-height", type=float, default=1000.0)
+    p.add_argument("--shaft-height", type=float, default=1420.0)
     p.add_argument("--shaft-thickness", type=float, default=2.0)
     p.add_argument("--cradle-diameter", type=float, default=980.0)
     p.add_argument("--cradle-height", type=float, default=2000.0)
-    p.add_argument("--depth-top", type=float, default=50.0)
+    p.add_argument("--depth-top", type=float, default=80.0)
     p.add_argument("--travel", type=float, default=3000.0)
     p.add_argument("--guide-z1", type=float, default=56.0)
     p.add_argument("--guide-z2", type=float, default=560.0)

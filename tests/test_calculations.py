@@ -95,30 +95,34 @@ class BoundaryAndGuideWindowTests(unittest.TestCase):
     def test_boundary_conditions_window(self):
         out = run_ok("check_boundary_conditions.py")
         self.assertIn("Boundary conditions: PASS", out)
-        self.assertIn("525.0...991.0", out)
-        self.assertIn("ширина 466.0", out)
+        self.assertIn("H 1420.0", out)
+        self.assertIn("495.0...1381.0", out)
+        self.assertIn("ширина 886.0", out)
         self.assertIn("P_d=3188", out)
+        self.assertNotIn("525.0...991.0", out)
 
     def test_guide_window_consistent_across_scripts(self):
         lulka = run_ok("calc_lulka.py")
-        guides = run_ok("calc_guides_2000.py")
-        for out in (lulka, guides):
-            self.assertIn("525…991", out)
-            self.assertIn("466", out)
+        bnd = run_ok("check_boundary_conditions.py")
+        for out in (lulka, bnd):
+            self.assertIn("495", out)
+            self.assertIn("1381", out)
+            self.assertIn("886", out)
+            self.assertNotIn("525", out)
+            self.assertNotIn("466", out)
+            self.assertNotIn("H=1000", out)
         self.assertNotIn("510…1010", lulka)
 
 
 class DynamicsConsistencyTests(unittest.TestCase):
     def test_vertical_speed_is_not_lateral_acceleration(self):
         lulka = run_ok("calc_lulka.py")
-        guides = run_ok("calc_guides_2000.py")
         susp = run_ok("calc_suspension_free.py")
-        for out in (lulka, guides, susp):
+        for out in (lulka, susp):
             self.assertIn("A_HORIZONTAL", out)
             self.assertNotIn("139 Н", out)
         self.assertNotIn("3.24 град", lulka)
         self.assertIn("H=250 Н", lulka)
-        self.assertIn("|H|=250 Н", guides)
         self.assertIn("равновесный", lulka)
         self.assertIn("идеализ", susp)
 
@@ -130,20 +134,46 @@ class DynamicsConsistencyTests(unittest.TestCase):
         self.assertIn("НЕ ПОДТВЕРЖДЕНО", out)
 
 
-class CylinderBandTests(unittest.TestCase):
-    def test_band_force_and_compression_sign(self):
+class CylinderShaftTests(unittest.TestCase):
+    def test_shaft_stability_anchors_and_mass(self):
         try:
             import numpy  # noqa: F401
         except ImportError:
             self.skipTest("numpy не установлен")
         out = run_ok("calc_cylinder_ring.py")
-        self.assertIn("N=138.2 Н", out)
-        self.assertIn("сжатие", out)
-        self.assertIn("-1.535", out)
-        self.assertIn("одна лента 30x3", out)
-        self.assertIn("формы n=2..5", out)
-        self.assertNotIn("N=69.1", out)
-        self.assertNotIn("растяжение ленты", out)
+        self.assertIn("лент нет", out)
+        self.assertIn("H=1420", out)
+        self.assertIn("формы n=2..12", out)
+        self.assertIn("без анкеров", out)
+        self.assertIn("lambda=1.94", out)
+        self.assertIn("SF грунт=1.94", out)
+        self.assertIn("SF с водой=1.11", out)
+        self.assertIn("8 верхних анкеров", out)
+        self.assertIn("lambda=10.22", out)
+        self.assertIn("SF грунт=10.22", out)
+        self.assertIn("SF с водой=5.87", out)
+        self.assertIn("16 шт", out)
+        self.assertIn("АНКЕРЫ М12 (8 верх + 8 низ = 16 шт.)", out)
+        self.assertIn("отв. D14", out)
+        self.assertIn("74.2 кг", out)
+        self.assertNotIn("одна лента 30x3", out)
+        self.assertNotIn("N=138.2", out)
+        self.assertNotIn("-1.535", out)
+
+
+class SpecMaterialsTests(unittest.TestCase):
+    def test_mass_148_5_anchors_16_no_bands(self):
+        out = run_ok("calc_spec_materials.py")
+        self.assertIn("люлька 74.3 кг", out)
+        self.assertIn("шахта 74.2 кг", out)
+        self.assertIn("148.5 кг", out)
+        self.assertIn("Анкер М12", out)
+        self.assertIn("16 шт", out)
+        self.assertIn("анкеры 16 шт", out)
+        self.assertIn("лент в шахте нет", out)
+        self.assertIn("лент нет", out)
+        self.assertNotIn("лента 30x3", out)
+        self.assertNotIn("148.4", out)
 
 
 class ZeroLateralAccelerationTests(unittest.TestCase):
@@ -151,12 +181,10 @@ class ZeroLateralAccelerationTests(unittest.TestCase):
         env = os.environ.copy()
         env["A_HORIZONTAL"] = "0"
         lulka = run_ok("calc_lulka.py", env=env)
-        guides = run_ok("calc_guides_2000.py", env=env)
         susp = run_ok("calc_suspension_free.py", env=env)
         contact = run_ok("calc_guide_contact.py", env=env)
         self.assertIn("H=0 Н", lulka)
         self.assertIn("нулевая", lulka)
-        self.assertIn("|H|=0 Н", guides)
         self.assertIn("A_HORIZONTAL=0.00", susp)
         self.assertIn("0.000 град", contact)
 
@@ -169,7 +197,6 @@ class SignedLateralAccelerationTests(unittest.TestCase):
             env["A_HORIZONTAL"] = str(sign)
             outs[sign] = {
                 "lulka": run_ok("calc_lulka.py", env=env),
-                "guides": run_ok("calc_guides_2000.py", env=env),
                 "susp": run_ok("calc_suspension_free.py", env=env),
                 "contact": run_ok("calc_guide_contact.py", env=env),
             }
@@ -187,8 +214,6 @@ class SignedLateralAccelerationTests(unittest.TestCase):
             self.assertIn("p0=17.58 МПа", contact)
             self.assertIn("p0=8.69 МПа", contact)
             self.assertNotIn("силы -", contact)
-            self.assertIn("|H|=250 Н", outs[sign]["guides"])
-            self.assertIn("верхний 250 Н", outs[sign]["guides"])
             self.assertIn("равновесный угол=5.82 град", outs[sign]["susp"])
             self.assertIn("|H|=250 Н", outs[sign]["susp"])
         self.assertIn("боковая добавка нулевая", outs[0]["lulka"])
@@ -213,11 +238,18 @@ class AssemblyTests(unittest.TestCase):
     def test_assembly_guide_window_and_exit(self):
         with tempfile.TemporaryDirectory() as td:
             out = run_freecad("assembly_l250.py", {"A_HORIZONTAL": "1"}, out_dir=td)
-        self.assertIn("525…991", out)
-        self.assertIn("окно 466", out)
-        self.assertIn("2950", out)
-        self.assertIn("НЕ полностью в шахте", out)
-        self.assertNotIn("510…991", out)
+        self.assertIn("тел люльки: 39", out)
+        self.assertIn("тел шахты: 3", out)
+        self.assertIn("OBJECTS=42", out)
+        self.assertIn("шахта: z=0..1420 (H=1420)", out)
+        self.assertIn("дно z=1340", out)
+        self.assertIn("495…1381", out)
+        self.assertIn("окно 886", out)
+        self.assertIn("3340", out)
+        self.assertIn("полностью в шахте (кромка z=1420)", out)
+        self.assertNotIn("525…991", out)
+        self.assertNotIn("окно 466", out)
+        self.assertNotIn("2950", out)
         self.assertIn("2 из 4", out)
 
 

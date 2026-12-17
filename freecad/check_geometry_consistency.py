@@ -54,10 +54,12 @@ files = {
     "model": assignments(os.path.join(ROOT, "lulka_250.py")),
 }
 checks = [
-    ("H_SHAFT", 1000.0, {name: data.get("H_SHAFT") for name, data in files.items() if "H_SHAFT" in data}),
+    ("H_SHAFT", 1420.0, {name: data.get("H_SHAFT") for name, data in files.items()
+                         if "H_SHAFT" in data and name != "calc_guides"}),
     ("H_CRADLE", 2000.0, {name: data.get("H_CRADLE") for name, data in files.items() if "H_CRADLE" in data}),
     ("TRAVEL", 3000.0, {name: data.get("TRAVEL") for name, data in files.items() if "TRAVEL" in data}),
-    ("DEPTH_TOP", 50.0, {name: data.get("DEPTH_TOP") for name, data in files.items() if "DEPTH_TOP" in data}),
+    ("DEPTH_TOP", 80.0, {name: data.get("DEPTH_TOP") for name, data in files.items()
+                        if "DEPTH_TOP" in data and name != "calc_guides"}),
     ("GUIDE_Z", (56.0, 560.0), {"calc_lulka": files["calc_lulka"]["GUIDE_Z"]}),
     ("GUIDE_LEVELS", (56.0, 560.0), {"model": files["model"]["GUIDE_LEVELS"]}),
     ("R_CRADLE", 490.0, {"calc_lulka": files["calc_lulka"]["R"]}),

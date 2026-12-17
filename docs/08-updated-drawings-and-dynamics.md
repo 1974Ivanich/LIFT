@@ -6,16 +6,20 @@
 FreeCADCmd.exe freecad/cilindr_1000.py
 FreeCADCmd.exe freecad/lulka_250.py
 FreeCADCmd.exe freecad/assembly_l250.py
-FreeCADCmd.exe freecad/generate_updated_drawings.py
+FreeCADCmd.exe freecad/check_model.py
+FreeCADCmd.exe freecad/export_step.py
 ```
 
-Скрипт создаёт предварительные SVG-чертежи:
+Действующие чертежи (SVG и PNG, 17.12.2026):
 
-- `freecad/lulka_250_updated_chertezh.svg`;
-- `freecad/cilindr_1000_updated_chertezh.svg`;
-- `freecad/sborka_l250_updated_chertezh.svg`.
+- `freecad/lulka_250_chertezh.svg` — круглая люлька Ø980×2000 (39 тел, 74,4 кг);
+- `freecad/cilindr_1000_chertezh.svg` — шахта-цилиндр Ø1000×1420 без лент, 16 площадок 80×80×5, 16 анкеров М12 (3 тела, 74,2 кг);
+- `freecad/sborka_l250_chertezh.svg` — сборка 42 тела, масса AISI 201 — 148,5 кг;
+- `freecad/specifikaciya_materialov.svg` — спецификация материалов.
 
-Также создаётся `freecad/specifikaciya_materialov_updated.md`.
+Файлы `*_updated_chertezh.svg`, `specifikaciya_materialov_updated.md` и скрипт
+`generate_updated_drawings.py` относятся к первой версии шахты (Ø1000×1000 с лентой)
+и для текущей модели не используются.
 
 ## Смещение груза
 

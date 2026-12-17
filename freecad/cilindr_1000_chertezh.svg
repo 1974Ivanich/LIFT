@@ -22,100 +22,130 @@
   <rect class="border" x="25" y="25" width="1150" height="1040"/>
   <rect class="border" x="40" y="40" width="1120" height="1010" stroke-width="1"/>
 
-  <text class="t title" x="60" y="72">Шахта-цилиндр Ø1000×1000 — чертёж</text>
-  <text class="t small" x="60" y="96">Стенка: лист 2 мм AISI 201 (наружный Ø1004). Снизу снаружи: лента 30×3 AISI 201, наружный Ø1010.</text>
+  <text class="t title" x="60" y="72">Шахта-цилиндр Ø1000×1420 — чертёж</text>
+  <text class="t small" x="60" y="96">Стенка: лист 2 мм AISI 201 (наружный Ø1004). Лент нет. Крепление и устойчивость: 16 площадок 80×80×5 на стенке, анкеры М12 — 16 шт.</text>
 
-  <!-- ================= ВИД СПЕРЕДИ ================= -->
+  <!-- ================= ВИД СПЕРЕДИ (масштаб 0.30: x=230+0.30*X, y=580-0.30*Z) ================= -->
   <text class="t viewlbl" x="60" y="130">Вид спереди</text>
 
-  <!-- стенка цилиндра: внутр. D1000, наруж. D1004, z=0..1000 -->
-  <rect class="sheet" x="79.2" y="140" width="401.6" height="400"/>
-  <!-- лента 30x3 снаружи внизу, z=0..30, наруж. D1010 -->
-  <rect class="part" x="78" y="528" width="404" height="12"/>
+  <!-- стенка цилиндра: внутр. D1000, наруж. D1004, z=0..1420 -->
+  <rect class="sheet" x="79.4" y="154" width="301.2" height="426"/>
+  <!-- анкерные площадки 80x80x5 снаружи (видны с боков, 8 сверху и 8 снизу) -->
+  <rect class="dark" x="380.6" y="154" width="24" height="3"/>
+  <rect class="dark" x="55.4" y="154" width="24" height="3"/>
+  <rect class="dark" x="380.6" y="577" width="24" height="3"/>
+  <rect class="dark" x="55.4" y="577" width="24" height="3"/>
+  <!-- анкеры М12 (схематично): в перекрытие/балку сверху и в пол снизу -->
+  <line x1="392.6" y1="154" x2="392.6" y2="143" stroke="#14181d" stroke-width="1.4"/>
+  <line x1="67.4" y1="154" x2="67.4" y2="143" stroke="#14181d" stroke-width="1.4"/>
+  <line x1="392.6" y1="580" x2="392.6" y2="591" stroke="#14181d" stroke-width="1.4"/>
+  <line x1="67.4" y1="580" x2="67.4" y2="591" stroke="#14181d" stroke-width="1.4"/>
 
-  <!-- размер 1000 по высоте -->
-  <line class="ext" x1="79.2" y1="140" x2="66" y2="140"/>
-  <line class="ext" x1="79.2" y1="540" x2="66" y2="540"/>
-  <line class="dimline" x1="72" y1="140" x2="72" y2="540"/>
-  <line class="dimline" x1="66" y1="140" x2="78" y2="140"/>
-  <line class="dimline" x1="66" y1="540" x2="78" y2="540"/>
-  <text class="t dim" x="62" y="340" transform="rotate(-90 62 340)">1000</text>
-
-  <!-- размер 30 по ленте -->
-  <line class="ext" x1="482" y1="528" x2="536" y2="528"/>
-  <line class="ext" x1="482" y1="540" x2="536" y2="540"/>
-  <line class="dimline" x1="528" y1="528" x2="528" y2="540"/>
-  <line class="dimline" x1="522" y1="528" x2="534" y2="528"/>
-  <line class="dimline" x1="522" y1="540" x2="534" y2="540"/>
-  <text class="t dim" x="548" y="534" transform="rotate(-90 548 534)">30</text>
+  <!-- размер 1420 по высоте -->
+  <line class="ext" x1="79.4" y1="154" x2="44" y2="154"/>
+  <line class="ext" x1="79.4" y1="580" x2="44" y2="580"/>
+  <line class="dimline" x1="36" y1="154" x2="36" y2="580"/>
+  <line class="dimline" x1="30" y1="154" x2="42" y2="154"/>
+  <line class="dimline" x1="30" y1="580" x2="42" y2="580"/>
+  <text class="t dim" x="28" y="367" transform="rotate(-90 28 367)">1420</text>
 
   <!-- размер Ø1000 внутренний -->
-  <line class="ext" x1="80" y1="540" x2="80" y2="590"/>
-  <line class="ext" x1="480" y1="540" x2="480" y2="590"/>
-  <line class="dimline" x1="80" y1="580" x2="480" y2="580"/>
-  <line class="dimline" x1="80" y1="574" x2="80" y2="586"/>
-  <line class="dimline" x1="480" y1="574" x2="480" y2="586"/>
-  <text class="t dim" x="280" y="570">Ø1000 (внутренний)</text>
+  <line class="ext" x1="80" y1="580" x2="80" y2="630"/>
+  <line class="ext" x1="380" y1="580" x2="380" y2="630"/>
+  <line class="dimline" x1="80" y1="624" x2="380" y2="624"/>
+  <line class="dimline" x1="80" y1="618" x2="80" y2="630"/>
+  <line class="dimline" x1="380" y1="618" x2="380" y2="630"/>
+  <text class="t dim" x="230" y="614">Ø1000 (внутренний)</text>
 
-  <!-- размер Ø1010 по ленте -->
-  <line class="ext" x1="78" y1="540" x2="78" y2="636"/>
-  <line class="ext" x1="482" y1="540" x2="482" y2="636"/>
-  <line class="dimline" x1="78" y1="626" x2="482" y2="626"/>
-  <line class="dimline" x1="78" y1="620" x2="78" y2="632"/>
-  <line class="dimline" x1="482" y1="620" x2="482" y2="632"/>
-  <text class="t dim" x="280" y="616">Ø1010 (по ленте)</text>
+  <!-- размер Ø1164 по анкерным площадкам -->
+  <line class="ext" x1="404.6" y1="580" x2="404.6" y2="656"/>
+  <line class="ext" x1="55.4" y1="580" x2="55.4" y2="656"/>
+  <line class="dimline" x1="55.4" y1="650" x2="404.6" y2="650"/>
+  <line class="dimline" x1="55.4" y1="644" x2="55.4" y2="656"/>
+  <line class="dimline" x1="404.6" y1="644" x2="404.6" y2="656"/>
+  <text class="t dim" x="230" y="640">Ø1164 (по анкерным площадкам)</text>
 
-  <!-- выноски -->
-  <polyline class="leader" points="600,290 480.8,300"/>
-  <circle cx="480.8" cy="300" r="2.2" fill="#14181d"/>
-  <text class="t note" x="610" y="287">Стенка: лист 2 мм AISI 201</text>
-  <text class="t small" x="610" y="305">внутренний Ø1000, наружный Ø1004, H=1000</text>
+  <!-- выноски к виду спереди -->
+  <polyline class="leader" points="470,225 380.6,238"/>
+  <circle cx="380.6" cy="238" r="2.2" fill="#14181d"/>
+  <text class="t note" x="480" y="222">Стенка: лист 2 мм AISI 201</text>
+  <text class="t small" x="480" y="240">внутренний Ø1000, наружный Ø1004, H=1420</text>
 
-  <polyline class="leader" points="600,590 545,560 490,538"/>
-  <circle cx="490" cy="538" r="2.2" fill="#14181d"/>
-  <text class="t note" x="610" y="587">Силовая лента 30×3, AISI 201</text>
-  <text class="t small" x="610" y="605">снаружи у низа, z = 0…30; наружный Ø1010</text>
-  <text class="t small" x="610" y="623">приварена к стенке сплошным швом по двум кромкам</text>
+  <polyline class="leader" points="470,170 404.6,155"/>
+  <circle cx="404.6" cy="155" r="2.2" fill="#14181d"/>
+  <text class="t note" x="480" y="167">Верхняя площадка 80×80×5 + анкер М12</text>
+  <text class="t small" x="480" y="185">8 шт (z = 1415…1420), анкеры в ж/б перекрытие/балку</text>
 
-  <!-- ================= ПЛАН ================= -->
-  <text class="t viewlbl" x="60" y="670">План (вид сверху)</text>
+  <polyline class="leader" points="470,530 404.6,578"/>
+  <circle cx="404.6" cy="578" r="2.2" fill="#14181d"/>
+  <text class="t note" x="480" y="527">Нижняя площадка 80×80×5 + анкер М12</text>
+  <text class="t small" x="480" y="545">8 шт (z = 0…5), анкеры в пол; отв. Ø14, шов 3 мм</text>
 
-  <!-- лента Ø1010 снаружи, стенка Ø1004/Ø1000 -->
-  <circle class="dark" cx="270" cy="850" r="161.6"/>
-  <circle class="sheet" cx="270" cy="850" r="160.6"/>
-  <circle cx="270" cy="850" r="160" fill="#ffffff" stroke="#11161c" stroke-width="1.6"/>
+  <text class="t note" x="480" y="470">Лент жёсткости нет.</text>
+  <text class="t small" x="480" y="488">Устойчивость стенки обеспечивают 8 верхних и 8 нижних анкеров;</text>
+  <text class="t small" x="480" y="506">низ стенки приварен к полу швом 3 мм по периметру.</text>
+
+  <!-- ================= ПЛАН (масштаб 0.26, центр 230, 875) ================= -->
+  <text class="t viewlbl" x="60" y="690">План (вид сверху)</text>
+
+  <!-- стенка Ø1004/Ø1000, лент нет -->
+  <circle class="sheet" cx="230" cy="875" r="130.5"/>
+  <circle cx="230" cy="875" r="130" fill="#ffffff" stroke="#11161c" stroke-width="1.6"/>
+
+  <!-- 16 анкерных площадок 80x80x5 через 45 град (8 сверху и 8 снизу совпадают на плане) -->
+  <g stroke="#11161c" stroke-width="1" fill="#95a3b2">
+    <rect x="360.5" y="874" width="20.8" height="2" transform="rotate(0 370.9 875)"/>
+    <rect x="319.23" y="973.63" width="20.8" height="2" transform="rotate(45 329.63 974.63)"/>
+    <rect x="219.6" y="1014.9" width="20.8" height="2" transform="rotate(90 230 1015.9)"/>
+    <rect x="119.97" y="973.63" width="20.8" height="2" transform="rotate(135 130.37 974.63)"/>
+    <rect x="78.7" y="874" width="20.8" height="2" transform="rotate(180 89.1 875)"/>
+    <rect x="119.97" y="774.37" width="20.8" height="2" transform="rotate(225 130.37 775.37)"/>
+    <rect x="219.6" y="733.1" width="20.8" height="2" transform="rotate(270 230 734.1)"/>
+    <rect x="319.23" y="774.37" width="20.8" height="2" transform="rotate(315 329.63 775.37)"/>
+  </g>
+  <!-- отверстия Ø14 под анкеры М12 -->
+  <g fill="#14181d">
+    <circle cx="370.9" cy="875" r="1.7"/>
+    <circle cx="329.63" cy="974.63" r="1.7"/>
+    <circle cx="230" cy="1015.9" r="1.7"/>
+    <circle cx="130.37" cy="974.63" r="1.7"/>
+    <circle cx="89.1" cy="875" r="1.7"/>
+    <circle cx="130.37" cy="775.37" r="1.7"/>
+    <circle cx="230" cy="734.1" r="1.7"/>
+    <circle cx="329.63" cy="775.37" r="1.7"/>
+  </g>
 
   <!-- размер Ø1000 по плану -->
-  <line class="ext" x1="110" y1="1010" x2="110" y2="1046"/>
-  <line class="ext" x1="430" y1="1010" x2="430" y2="1046"/>
-  <line class="dimline" x1="110" y1="1040" x2="430" y2="1040"/>
-  <line class="dimline" x1="110" y1="1034" x2="110" y2="1046"/>
-  <line class="dimline" x1="430" y1="1034" x2="430" y2="1046"/>
-  <text class="t dim" x="270" y="1030">Ø1000 (внутренний)</text>
+  <line class="ext" x1="100" y1="1003" x2="100" y2="1042"/>
+  <line class="ext" x1="360" y1="1003" x2="360" y2="1042"/>
+  <line class="dimline" x1="100" y1="1036" x2="360" y2="1036"/>
+  <line class="dimline" x1="100" y1="1030" x2="100" y2="1042"/>
+  <line class="dimline" x1="360" y1="1030" x2="360" y2="1042"/>
+  <text class="t dim" x="230" y="1026">Ø1000 (внутренний)</text>
 
   <!-- выноски к плану -->
-  <polyline class="leader" points="500,700 384.3,735.7"/>
-  <circle cx="384.3" cy="735.7" r="2.2" fill="#14181d"/>
-  <text class="t note" x="510" y="697">Лента 30×3 снаружи у низа</text>
-  <text class="t small" x="510" y="715">наружный Ø1010, выступает за стенку на 3 мм</text>
+  <polyline class="leader" points="420,742 333,773"/>
+  <circle cx="333" cy="773" r="2.2" fill="#14181d"/>
+  <text class="t note" x="430" y="739">Анкерные площадки 80×80×5 — 16 шт.</text>
+  <text class="t small" x="430" y="757">8 сверху + 8 снизу, через 45°; отв. Ø14 под анкер М12</text>
 
-  <polyline class="leader" points="500,780 433.6,850"/>
-  <circle cx="433.6" cy="850" r="2.2" fill="#14181d"/>
-  <text class="t note" x="510" y="777">Стенка Ø1000, лист 2 мм AISI 201</text>
-  <text class="t small" x="510" y="795">зазор под круглую люльку Ø980 — 10 мм</text>
+  <polyline class="leader" points="420,800 360.5,875"/>
+  <circle cx="360.5" cy="875" r="2.2" fill="#14181d"/>
+  <text class="t note" x="430" y="797">Стенка Ø1000, лист 2 мм AISI 201</text>
+  <text class="t small" x="430" y="815">наружный Ø1004; лент нет; зазор под люльку Ø980 — 10 мм</text>
 
   <!-- ================= ПРИМЕЧАНИЯ ================= -->
-  <text class="t viewlbl" x="510" y="835">Примечания</text>
-  <text class="t note" x="510" y="858">1. Дно и крышка отсутствуют.</text>
-  <text class="t note" x="510" y="879">2. Вся шахта AISI 201; снаружи гидроизоляция.</text>
-  <text class="t note" x="510" y="900">3. Масса: стенка 49,5 + лента 2,2 = 51,7 кг.</text>
-  <text class="t note" x="510" y="921">4. Стенка 2 мм с лентой 30×3:</text>
-  <text class="t note" x="510" y="940">   запас 6,92 по грунту, 3,37 с водой</text>
-  <text class="t note" x="510" y="959">   (низ защемлён, лента по двум кромкам);</text>
-  <text class="t note" x="510" y="978">   без ленты запас 3,77.</text>
-  <text class="t note" x="510" y="999">5. Грунт: γ=19 кН/м³, φ=20°; до 9,3 кПа.</text>
-  <text class="t note" x="510" y="1018">   Лента: σ=1,6 МПа (запас 199).</text>
-  <text class="t note" x="510" y="1039">6. Материалы около 9 300 руб.</text>
+  <text class="t viewlbl" x="430" y="862">Примечания</text>
+  <text class="t small" x="430" y="882">1. Дно и крышки нет. Вся шахта AISI 201; снаружи гидроизоляция.</text>
+  <text class="t small" x="430" y="900">2. Масса: стенка 70,3 + площадки 3,9 = 74,2 кг; лент нет.</text>
+  <text class="t small" x="430" y="918">3. Стенка 2 мм: кольцевое сжатие 3,31 МПа (запас 94).</text>
+  <text class="t small" x="430" y="936">4. Устойчивость: 8 верхних анкеров держат верхнюю кромку (w=0),</text>
+  <text class="t small" x="430" y="954">   запас 10,2 по грунту, 5,9 с водой 1 м; без анкеров — 1,94.</text>
+  <text class="t small" x="430" y="972">5. Грунт: γ=19 кН/м³, φ=20°; давление до 13,2 кПа.</text>
+  <text class="t small" x="430" y="990">6. Крепление: 16 площадок 80×80×5 на стенке (8 сверху + 8 снизу)</text>
+  <text class="t small" x="430" y="1008">   через 45°, шов 3 мм; анкеры М12: 8 в перекрытие/балку, 8 в пол.</text>
+  <text class="t small" x="430" y="1026">7. Низ стенки приварить к полу швом 3 мм по периметру или</text>
+  <text class="t small" x="430" y="1044">   герметизировать. 8. Материалы около 13 400 руб.</text>
 
   <!-- ================= ОСНОВНАЯ НАДПИСЬ ================= -->
   <rect class="tb" x="850" y="862" width="310" height="160"/>
@@ -126,11 +156,11 @@
 
   <text class="t bold" x="865" y="889" font-size="20">Шахта-цилиндр</text>
   <text class="t small" x="1075" y="889">Лист 1 из 1</text>
-  <text class="t small" x="865" y="929">Цилиндр Ø1000×1000, без дна и крышки</text>
-  <text class="t small" x="865" y="944">Лист 2 мм AISI 201; лента 30×3 AISI 201</text>
-  <text class="t small" x="865" y="975">Масса 51,7 кг</text>
-  <text class="t small" x="865" y="1013">Запас 6,92</text>
-  <text class="t small" x="1025" y="1013">Ø1000 / 1010</text>
+  <text class="t small" x="865" y="929">Цилиндр Ø1000×1420, без дна и крышки</text>
+  <text class="t small" x="865" y="944">Лист 2 мм AISI 201; лент нет; 16 анкеров М12</text>
+  <text class="t small" x="865" y="975">Масса 74,2 кг; площадки 80×80×5 — 16 шт.</text>
+  <text class="t small" x="865" y="1013">Запас 10,2</text>
+  <text class="t small" x="1025" y="1013">Ø1000 / 1004</text>
   <text class="t small" x="865" y="1034">Размеры: мм</text>
-  <text class="t small" x="1025" y="1034">2 тела</text>
+  <text class="t small" x="1025" y="1034">3 тела</text>
 </svg>

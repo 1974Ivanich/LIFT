@@ -1,7 +1,8 @@
-# Шахта-цилиндр: внутренний D1000, H=1000, без дна и крышки.
+# Шахта-цилиндр: внутренний D1000, H=1420, без дна и крышки.
 # Стенка — лист 2 мм AISI 201 (наружный D1004).
-# Снизу снаружи — силовая лента шириной 30 мм, толщиной 3 мм, AISI 201,
-# приварена к наружной стенке сплошным швом по верхней и нижней кромке; наружный D1010.
+# Ленты снаружи не ставятся: устойчивость стенки обеспечивают верхние и нижние анкеры.
+# Крепление к ж/б: 16 анкерных площадок 80x80x5 (8 сверху + 8 снизу, через 45 град)
+# с отв. D14 под анкер М12; площадка приварена к стенке и срезана изнутри по D1004.
 # Вся конструкция AISI 201 (снаружи гидроизоляция).
 # Запуск: freecadcmd.exe freecad/cilindr_1000.py
 import os
@@ -13,16 +14,21 @@ OUT_DIR = os.path.dirname(os.path.abspath(__file__))
 D_IN = 1000.0
 R_IN = D_IN / 2.0           # 500
 T_SHEET = 2.0
-H = 1000.0
-BAND_W = 30.0               # ширина ленты по высоте
-BAND_T = 3.0                # толщина ленты
-BAND_Z0 = 0.0
+R_OUT = R_IN + T_SHEET      # 502
+H = 1420.0
+
+# --- анкерные площадки ---
+P_SIZE = 80.0               # размер площадки (по радиусу и по хорде)
+P_T = 5.0                   # толщина
+P_HOLE = 14.0               # отв. под анкер М12
+P_ANGLES = (0.0, 45.0, 90.0, 135.0, 180.0, 225.0, 270.0, 315.0)
+P_HOLE_R = R_OUT + P_SIZE / 2.0   # 542 — ось отверстия
 
 RHO_201 = 7.86e-6
 
 doc = App.newDocument("Cilindr_1000")
 grp = doc.addObject("App::DocumentObjectGroup", "Cilindr_1000")
-grp.Label = "Шахта-цилиндр D1000x1000, лист 2 мм + лента 30x3, AISI 201"
+grp.Label = "Шахта-цилиндр D1000x1420, лист 2 мм + анкерные площадки, AISI 201"
 
 
 def add_solid(name, shape, material, color):
@@ -43,13 +49,34 @@ def shell(r_in, r_out, z0, h):
         Part.makeCylinder(r_in, h, App.Vector(0, 0, z0)))
 
 
-# --- Стенка: обечайка, внутренний D1000, лист 2 мм, z = 0..1000 ---
-wall = shell(R_IN, R_IN + T_SHEET, 0.0, H)
+def rot(shape, ang_deg):
+    shape.rotate(App.Vector(0, 0, 0), App.Vector(0, 0, 1), ang_deg)
+    return shape
+
+
+def anchor_plates(z0):
+    """8 площадок 80x80x5 по окружности через 45 град; внутренняя грань по стенке R502."""
+    parts = []
+    for ang in P_ANGLES:
+        pl = Part.makeBox(P_SIZE, P_SIZE, P_T, App.Vector(R_OUT, -P_SIZE / 2.0, z0))
+        # срез изнутри по наружной поверхности стенки
+        pl = pl.cut(Part.makeCylinder(R_OUT, P_T + 2.0, App.Vector(0, 0, z0 - 1.0)))
+        # отв. D14 под анкер М12 (вертикальное, в перекрытие/пол)
+        hole = Part.makeCylinder(P_HOLE / 2.0, P_T + 2.0,
+                                 App.Vector(P_HOLE_R, 0.0, z0 - 1.0),
+                                 App.Vector(0, 0, 1))
+        pl = pl.cut(hole)
+        parts.append(rot(pl, ang))
+    return Part.makeCompound(parts)
+
+
+# --- Стенка: обечайка, внутренний D1000, лист 2 мм, z = 0..1420 ---
+wall = shell(R_IN, R_OUT, 0.0, H)
 add_solid("Shell_Wall", wall, "AISI 201", (0.75, 0.78, 0.82))
 
-# --- Лента снаружи внизу: R502..R505, z = 0..30 ---
-band = shell(R_IN + T_SHEET, R_IN + T_SHEET + BAND_T, BAND_Z0, BAND_W)
-add_solid("Band_Bottom", band, "AISI 201", (0.55, 0.60, 0.65))
+# --- Анкерные площадки: 8 сверху (z=1415..1420) и 8 снизу (z=0..5) ---
+add_solid("Anchor_Top", anchor_plates(H - P_T), "AISI 201", (0.55, 0.60, 0.65))
+add_solid("Anchor_Bottom", anchor_plates(0.0), "AISI 201", (0.55, 0.60, 0.65))
 
 doc.recompute()
 
@@ -58,10 +85,12 @@ mass = {"AISI 201": 0.0}
 for o in grp.Group:
     mass[o.Material] += o.Shape.Volume * rho[o.Material]
 
-print("MASS_201_kg=%.1f" % mass["AISI 201"])
-print("MASS_TOTAL_kg=%.1f" % sum(mass.values()))
-print("D_OUT_SHELL=%.0f" % (2.0 * (R_IN + T_SHEET)))
-print("D_OUT_BAND=%.0f" % (2.0 * (R_IN + T_SHEET + BAND_T)))
+print("MASS_201_kg=%.2f" % mass["AISI 201"])
+print("MASS_TOTAL_kg=%.2f" % sum(mass.values()))
+for o in grp.Group:
+    print("  %s: %.2f kg, solids=%d" % (o.Name, o.Shape.Volume * RHO_201, len(o.Shape.Solids)))
+print("D_OUT_SHELL=%.0f" % (2.0 * R_OUT))
+print("HEIGHT=%.0f" % H)
 
 fcstd = os.path.join(OUT_DIR, "cilindr_1000.FCStd")
 doc.saveAs(fcstd)

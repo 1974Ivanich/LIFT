@@ -1,8 +1,8 @@
-# Сборка: люлька Л-250 (D980x2000) + шахта-цилиндр D1000x1000.
-# Положения: шахта z=0..1000 (верх — уровень пола); верхнее положение люльки:
-# дно на z=950 (в шахте остаётся 50 мм), верх на z=2950.
-# Ход тали 3000 мм: нижнее положение — дно z=-2050, верх z=-50 (люлька H=2000
-# целиком ниже шахты, вдоль двух примыкающих стен на 2 м).
+# Сборка: люлька Л-250 (D980x2000) + шахта-цилиндр D1000x1420.
+# Положения: шахта z=0..1420; верхнее положение люльки:
+# дно на z=1340 (в шахте 80 мм, нижний ярус роликов внутри шахты), верх на z=3340.
+# Ход тали 3000 мм: нижнее положение — дно z=-1660, верх z=340 (люлька H=2000
+# целиком ниже шахты, вдоль двух примыкающих стен на 1660 мм).
 # Запуск: freecadcmd.exe freecad/assembly_l250.py
 import math
 import os
@@ -13,9 +13,9 @@ OUT_DIR = os.environ.get("LIFT_OUT_DIR", os.path.dirname(os.path.abspath(__file_
 SRC_DIR = os.path.dirname(os.path.abspath(__file__))
 TOL = 0.005
 
-H_SHAFT = 1000.0     # высота шахты
+H_SHAFT = 1420.0     # высота шахты
 H_CRADLE = 2000.0    # высота люльки
-DEPTH_TOP = 50.0     # верхнее положение: дно люльки в шахте на 50 мм
+DEPTH_TOP = 80.0     # верхнее положение: дно люльки в шахте на 80 мм
 TRAVEL = 3000.0      # ход тали
 Z_TOP_BOT = H_SHAFT - DEPTH_TOP   # 950 — дно люльки в верхнем положении
 Z_TOP_TOP = Z_TOP_BOT + H_CRADLE  # 2950
@@ -36,7 +36,7 @@ doc = App.newDocument("Sborka_L250")
 grp_l = doc.addObject("App::DocumentObjectGroup", "Lulka")
 grp_l.Label = "Люлька Л-250 (D980x2000), верхнее положение"
 grp_s = doc.addObject("App::DocumentObjectGroup", "Shakhta")
-grp_s.Label = "Шахта-цилиндр (D1000x1000)"
+grp_s.Label = "Шахта-цилиндр (D1000x1420)"
 
 
 def add_solid(grp, name, shape, material):
@@ -99,14 +99,14 @@ for c in cradle:
     pts_c, _ = c.tessellate(0.2)
     pts_contour.extend((p.x, p.y, p.z) for p in pts_c)
 r_cradle = max(math.hypot(x, y) for x, y, z in pts_contour)
-# после сдвига SHIFT местные z попадают в шахту (абс. z=0..1000) при z_local=-950..50
+# после сдвига SHIFT местные z попадают в шахту (абс. z=0..H_SHAFT) при z_local=-SHIFT..H_SHAFT-SHIFT
 pen = [(math.hypot(x, y), z) for x, y, z in pts_contour
        if -SHIFT <= z <= H_SHAFT - SHIFT and math.hypot(x, y) > r_wall_in]
 print("внутренний радиус стенки шахты: %.2f мм (D%.1f)" % (r_wall_in, 2 * r_wall_in))
 print("наружный радиус люльки (без роликов): %.2f мм (D%.1f)" % (r_cradle, 2 * r_cradle))
 print("зазор по радиусу (R стены - R люльки): %.2f мм" % (r_wall_in - r_cradle))
-print("точек люльки внутри стенки (абс. z=0..1000): %d; макс. внедрение %.2f мм" %
-      (len(pen), max([r - r_wall_in for r, z in pen] or [0.0])))
+print("точек люльки внутри стенки (абс. z=0..%.0f): %d; макс. внедрение %.2f мм" %
+      (H_SHAFT, len(pen), max([r - r_wall_in for r, z in pen] or [0.0])))
 print("дно люльки (мест. z=0..40) в шахте при верхнем положении: %.0f мм" % DEPTH_TOP)
 
 # --- 2. Ролики ---
@@ -119,23 +119,27 @@ print("макс. радиус роликов: %.2f мм (стенка R%.1f): з
       (r_roll_max, r_wall_in, r_wall_in - r_roll_max))
 print("выход роликов за контур люльки: 10 мм (R500 - R490)")
 R_ROLL = 15.0
-print("полное нахождение ролика в шахте: 15 <= h_абс + z <= 1000 - 15 (радиус ролика 15 мм)")
+print("полное нахождение ролика в шахте: 15 <= h_абс + z <= %.0f - 15 (радиус ролика 15 мм)" % H_SHAFT)
 for zt in (56.0, 560.0):
     s_in = SHIFT + zt - (H_SHAFT - R_ROLL)
     s_out = SHIFT + zt - R_ROLL
     print("ярус (мест. z=%.0f): в верхнем положении абс. z=%.0f (край %.0f..%.0f); полностью в шахте при опускании %.0f…%.0f мм" %
           (zt, SHIFT + zt, SHIFT + zt - R_ROLL, SHIFT + zt + R_ROLL, s_in, s_out))
-print("в верхнем положении нижний ярус на абс. z=%.0f (край %.0f..%.0f): НЕ полностью в шахте (кромка z=1000)" %
-      (SHIFT + 56.0, SHIFT + 56.0 - R_ROLL, SHIFT + 56.0 + R_ROLL))
+if SHIFT + 56.0 + R_ROLL <= H_SHAFT:
+    print("в верхнем положении нижний ярус на абс. z=%.0f (край %.0f..%.0f): полностью в шахте (кромка z=%.0f)" %
+          (SHIFT + 56.0, SHIFT + 56.0 - R_ROLL, SHIFT + 56.0 + R_ROLL, H_SHAFT))
+else:
+    print("в верхнем положении нижний ярус на абс. z=%.0f (край %.0f..%.0f): НЕ полностью в шахте (кромка z=%.0f)" %
+          (SHIFT + 56.0, SHIFT + 56.0 - R_ROLL, SHIFT + 56.0 + R_ROLL, H_SHAFT))
 print("оба яруса полностью в шахте одновременно: опускание %.0f…%.0f мм (окно %.0f мм)" %
       (SHIFT + 560.0 - (H_SHAFT - R_ROLL), SHIFT + 56.0 - R_ROLL,
        (SHIFT + 56.0 - R_ROLL) - (SHIFT + 560.0 - (H_SHAFT - R_ROLL))))
-print("верх люльки проходит верхнюю кромку шахты z=1000 при опускании %.0f мм; полностью выведена из шахты (верх ниже z=0) при опускании %.0f мм" %
-      (Z_TOP_TOP - H_SHAFT, Z_TOP_TOP))
+print("верх люльки проходит верхнюю кромку шахты z=%.0f при опускании %.0f мм; полностью выведена из шахты (верх ниже z=0) при опускании %.0f мм" %
+      (H_SHAFT, Z_TOP_TOP - H_SHAFT, Z_TOP_TOP))
 print("после выхода люлька идёт вниз вдоль двух стен: %.0f мм (~2 м)" % (-Z_LOW_BOT))
 
 # --- 3. Раскачивание ---
-print("\n=== 3. РАСКАЧИВАНИЕ (верхнее положение, дно в шахте на 50 мм) ===", flush=True)
+print("\n=== 3. РАСКАЧИВАНИЕ (верхнее положение, дно в шахте на %.0f мм) ===" % DEPTH_TOP, flush=True)
 g = 9.81
 # Боковое ускорение задаётся ОТДЕЛЬНО: вертикальный подъём 10 м/мин его не создаёт.
 A_HORIZONTAL = float(os.environ.get("A_HORIZONTAL", "1.0"))
@@ -180,8 +184,8 @@ print("низ люльки (точка R490, мест. z=0) после накл�
 
 r_tilt, r_wall_zone = tilt_rmax(th_deg)
 print("макс. радиус люльки при наклоне %.2f град: %.1f мм" % (th_deg, r_tilt))
-print("зазор до стенки R500 в зоне шахты (абс. z=0..1000): %.1f мм (минус = задевание)" %
-      (r_wall_in - r_wall_zone))
+print("зазор до стенки R500 в зоне шахты (абс. z=0..%.0f): %.1f мм (минус = задевание)" %
+      (H_SHAFT, r_wall_in - r_wall_zone))
 
 lo, hi = 0.0, 5.0
 for _ in range(30):
