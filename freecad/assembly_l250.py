@@ -17,10 +17,10 @@ H_SHAFT = 1420.0     # высота шахты
 H_CRADLE = 2000.0    # высота люльки
 DEPTH_TOP = 80.0     # верхнее положение: дно люльки в шахте на 80 мм
 TRAVEL = 3000.0      # ход тали
-Z_TOP_BOT = H_SHAFT - DEPTH_TOP   # 950 — дно люльки в верхнем положении
-Z_TOP_TOP = Z_TOP_BOT + H_CRADLE  # 2950
-Z_LOW_BOT = Z_TOP_BOT - TRAVEL    # -2050
-Z_LOW_TOP = Z_LOW_BOT + H_CRADLE  # -50
+Z_TOP_BOT = H_SHAFT - DEPTH_TOP   # 1340 — дно люльки в верхнем положении
+Z_TOP_TOP = Z_TOP_BOT + H_CRADLE  # 3340
+Z_LOW_BOT = Z_TOP_BOT - TRAVEL    # -1660
+Z_LOW_TOP = Z_LOW_BOT + H_CRADLE  # 340
 SHIFT = Z_TOP_BOT
 
 doc_l = App.openDocument(os.path.join(SRC_DIR, "lulka_250.FCStd"))

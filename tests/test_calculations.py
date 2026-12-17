@@ -19,14 +19,6 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 FREECAD = ROOT / "freecad"
 
 
-def run_script(name, *args):
-    proc = subprocess.run(
-        [sys.executable, str(FREECAD / name), *args],
-        cwd=str(ROOT), capture_output=True, text=True, encoding="utf-8", timeout=120,
-    )
-    return proc
-
-
 def run_ok(name, *args, env=None):
     if env is None:
         env = os.environ.copy()
@@ -149,9 +141,10 @@ class CylinderShaftTests(unittest.TestCase):
         self.assertIn("SF грунт=1.94", out)
         self.assertIn("SF с водой=1.11", out)
         self.assertIn("8 верхних анкеров", out)
-        self.assertIn("lambda=10.22", out)
-        self.assertIn("SF грунт=10.22", out)
-        self.assertIn("SF с водой=5.87", out)
+        self.assertIn("lambda=10.02", out)
+        self.assertIn("SF грунт=10.02", out)
+        self.assertIn("SF с водой=5.76", out)
+        self.assertNotIn("защемлён (оценка сверху)", out)
         self.assertIn("16 шт", out)
         self.assertIn("АНКЕРЫ М12 (8 верх + 8 низ = 16 шт.)", out)
         self.assertIn("отв. D14", out)

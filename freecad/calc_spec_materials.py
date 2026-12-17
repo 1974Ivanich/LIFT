@@ -91,8 +91,7 @@ print("Шакл 2,0 т: 1 шт (оснастка)")
 m_shaft_sheet = math.pi * 1002.0 * 2.0 * H_SHAFT * rho   # по модели: средний D1002
 m_plates = S5 * 5.0 * rho
 m_shaft = m_shaft_sheet + m_plates
-m_cradle_201_calc = m_tube + (m_sheet - m_shaft_sheet - m_plates) + m_chain2
-# CAD-модель lulka_250.py даёт 74,3 кг AISI 201 (разница с расчётом по развёрткам 0,09 кг — округление).
+# CAD-модель lulka_250.py: 74,3 кг AISI 201 (развёртки дают 74,2 кг; разница 0,09 кг — округление).
 m_cradle_201 = 74.3
 m_201 = m_cradle_201 + m_shaft
 cost_cradle = (m_tube + m_chain2) * P_TUBE + (m_sheet - m_shaft_sheet - m_plates) * P_SHEET

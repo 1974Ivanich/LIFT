@@ -17,10 +17,6 @@ FreeCADCmd.exe freecad/export_step.py
 - `freecad/sborka_l250_chertezh.svg` — сборка 42 тела, масса AISI 201 — 148,5 кг;
 - `freecad/specifikaciya_materialov.svg` — спецификация материалов.
 
-Файлы `*_updated_chertezh.svg`, `specifikaciya_materialov_updated.md` и скрипт
-`generate_updated_drawings.py` относятся к первой версии шахты (Ø1000×1000 с лентой)
-и для текущей модели не используются.
-
 ## Смещение груза
 
 `calc_asymmetric_load.py` вращает облако точек актуальной CAD-модели вокруг точки подвеса и проверяет максимальный радиус в зоне шахты. Смещение груза задаётся радиально: 0, 25, 50, 75, 100 и 150 мм.

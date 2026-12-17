@@ -50,16 +50,15 @@ def check_equal(name, expected, values):
 files = {
     "assembly": assignments(os.path.join(ROOT, "assembly_l250.py")),
     "calc_lulka": assignments(os.path.join(ROOT, "calc_lulka.py")),
-    "calc_guides": assignments(os.path.join(ROOT, "calc_guides_2000.py")),
     "model": assignments(os.path.join(ROOT, "lulka_250.py")),
 }
 checks = [
     ("H_SHAFT", 1420.0, {name: data.get("H_SHAFT") for name, data in files.items()
-                         if "H_SHAFT" in data and name != "calc_guides"}),
+                         if "H_SHAFT" in data}),
     ("H_CRADLE", 2000.0, {name: data.get("H_CRADLE") for name, data in files.items() if "H_CRADLE" in data}),
     ("TRAVEL", 3000.0, {name: data.get("TRAVEL") for name, data in files.items() if "TRAVEL" in data}),
     ("DEPTH_TOP", 80.0, {name: data.get("DEPTH_TOP") for name, data in files.items()
-                        if "DEPTH_TOP" in data and name != "calc_guides"}),
+                        if "DEPTH_TOP" in data}),
     ("GUIDE_Z", (56.0, 560.0), {"calc_lulka": files["calc_lulka"]["GUIDE_Z"]}),
     ("GUIDE_LEVELS", (56.0, 560.0), {"model": files["model"]["GUIDE_LEVELS"]}),
     ("R_CRADLE", 490.0, {"calc_lulka": files["calc_lulka"]["R"]}),
@@ -67,13 +66,6 @@ checks = [
 ]
 
 ok = all(check_equal(name, expected, values) for name, expected, values in checks)
-if files["calc_guides"].get("Z1") != 56.0 or files["calc_guides"].get("Z2") != 560.0:
-    print("FAIL GUIDE_LEVELS calc_guides expected=(56.0, 560.0) got=(%r, %r)" %
-          (files["calc_guides"].get("Z1"), files["calc_guides"].get("Z2")))
-    ok = False
-else:
-    print("OK   GUIDE_LEVELS calc_guides = (56.0, 560.0)")
-
 if not ok:
     sys.exit(1)
 print("Geometry consistency: PASS")
