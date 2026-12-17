@@ -148,25 +148,33 @@ class CylinderShaftTests(unittest.TestCase):
         self.assertIn("16 шт", out)
         self.assertIn("АНКЕРЫ М12 (8 верх + 8 низ = 16 шт.)", out)
         self.assertIn("отв. D14", out)
-        self.assertIn("74.2 кг", out)
+        self.assertIn("3 слоя по 2 мм", out)
+        self.assertIn("75.0 кг", out)
         self.assertNotIn("одна лента 30x3", out)
         self.assertNotIn("N=138.2", out)
         self.assertNotIn("-1.535", out)
 
 
 class SpecMaterialsTests(unittest.TestCase):
-    def test_mass_148_5_anchors_16_no_bands(self):
+    def test_mass_155_2_layers_4_sheets_and_anchors(self):
         out = run_ok("calc_spec_materials.py")
-        self.assertIn("люлька 74.3 кг", out)
-        self.assertIn("шахта 74.2 кг", out)
-        self.assertIn("148.5 кг", out)
+        self.assertIn("люлька 80.2 кг", out)
+        self.assertIn("шахта 75.0 кг", out)
+        self.assertIn("155.2 кг", out)
+        self.assertIn("пол D980: 2 слоя по 2 мм (4 мм)", out)
+        self.assertIn("4 слоя (8 мм)", out)
+        self.assertIn("6 слоёв (12 мм)", out)
+        self.assertIn("16 шт: 3 слоя (6 мм)", out)
         self.assertIn("Анкер М12", out)
-        self.assertIn("16 шт", out)
-        self.assertIn("анкеры 16 шт", out)
+        self.assertIn("16 шт (8 верх + 8 низ)", out)
         self.assertIn("лент в шахте нет", out)
         self.assertIn("лент нет", out)
+        self.assertIn("4 листа 1000x2000x2 мм", out)
+        self.assertIn("125.76 кг", out)
+        self.assertIn("22637 руб", out)
+        self.assertIn("3.54 м2", out)
+        self.assertNotIn("148.5", out)
         self.assertNotIn("лента 30x3", out)
-        self.assertNotIn("148.4", out)
 
 
 class ZeroLateralAccelerationTests(unittest.TestCase):
@@ -195,10 +203,10 @@ class SignedLateralAccelerationTests(unittest.TestCase):
             }
         for sign in (-1, 1):
             lulka = outs[sign]["lulka"]
-            self.assertIn("|P_верх|=250 Н", lulka)
-            self.assertIn("прогиб от |P_верх| 12.48 мм", lulka)
-            self.assertIn("sig=109.7 МПа", lulka)
-            self.assertIn("остаток зазора -2.5 мм", lulka)
+            self.assertIn("|P_верх|=244 Н", lulka)
+            self.assertIn("прогиб от |P_верх| 12.21 мм", lulka)
+            self.assertIn("sig=107.3 МПа", lulka)
+            self.assertIn("остаток зазора -2.2 мм", lulka)
             self.assertIn("ВНИМАНИЕ", lulka)
             self.assertNotIn("боковая нагрузка нулевая", lulka)
             contact = outs[sign]["contact"]
@@ -239,6 +247,8 @@ class AssemblyTests(unittest.TestCase):
         self.assertIn("495…1381", out)
         self.assertIn("окно 886", out)
         self.assertIn("3340", out)
+        self.assertIn("верхние 340 мм остаются в шахте", out)
+        self.assertNotIn("люлька полностью ниже шахты: идёт вдоль двух стен", out)
         self.assertIn("полностью в шахте (кромка z=1420)", out)
         self.assertNotIn("525…991", out)
         self.assertNotIn("окно 466", out)

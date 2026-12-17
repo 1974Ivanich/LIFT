@@ -12,9 +12,9 @@ FreeCADCmd.exe freecad/export_step.py
 
 Действующие чертежи (SVG и PNG, 17.12.2026):
 
-- `freecad/lulka_250_chertezh.svg` — круглая люлька Ø980×2000 (39 тел, 74,4 кг);
-- `freecad/cilindr_1000_chertezh.svg` — шахта-цилиндр Ø1000×1420 без лент, 16 площадок 80×80×5, 16 анкеров М12 (3 тела, 74,2 кг);
-- `freecad/sborka_l250_chertezh.svg` — сборка 42 тела, масса AISI 201 — 148,5 кг;
+- `freecad/lulka_250_chertezh.svg` — круглая люлька Ø980×2000 (39 тел, 80,3 кг; пол 2×2 мм, мелкие детали слоями);
+- `freecad/cilindr_1000_chertezh.svg` — шахта-цилиндр Ø1000×1420 без лент, 16 площадок 80×80 (3 слоя 2 мм = 6 мм), 16 анкеров М12 (3 тела, 75,0 кг);
+- `freecad/sborka_l250_chertezh.svg` — сборка 42 тела, масса AISI 201 — 155,2 кг;
 - `freecad/specifikaciya_materialov.svg` — спецификация материалов.
 
 ## Смещение груза

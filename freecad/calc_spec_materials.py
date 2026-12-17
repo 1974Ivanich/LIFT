@@ -1,7 +1,8 @@
 # Сводная спецификация материалов (люлька Л-250 круглая + шахта-цилиндр D1000x1420, без лент).
-# Все массы и длины — по модели и расчётам (lulka_250.py, cilindr_1000.py, calc_lulka.py).
+# Решение 17.12.2026: пол и детали 4/5/8/12 мм — из листа 2 мм слоями из обрезков.
+# Закупка листа: 4 листа 1000x2000x2 мм (8,0 м2). Стенка 4,46 м2, обрезки 3,54 м2.
 # Цены — ориентир рынка РФ, 2026: труба/профиль AISI 201 235 руб/кг, лист AISI 201 180 руб/кг.
-# Запуск: freecadcmd.exe freecad/calc_spec_materials.py
+# Запуск: python freecad/calc_spec_materials.py
 import math
 
 rho = 7.86e-6          # кг/мм3 (AISI 201)
@@ -37,22 +38,26 @@ tubes.append(("Круг D8 AISI 201", "оси роликов 8 шт x 0,036 м",
 L5 = 8.0 * 24.0
 tubes.append(("Круг D10 AISI 201", "оси рычагов 8 шт x 0,024 м", L5, A_rod10))
 
-# --- лист AISI 201 ---
-sheets = []
+# --- лист 2 мм: все детали. Однослойные и слоистые (площадь слоя x число слоёв) ---
 A_toe = math.pi * 900.0 * 100.0
 A_shaft = math.pi * 1000.0 * H_SHAFT
 S2 = A_toe + A_shaft
-sheets.append(("Лист 2 мм", "поддон D900x100 + стенка шахты D1000x%.0f" % H_SHAFT, S2, 2.0))
 S3 = math.pi * R**2
-sheets.append(("Лист 3 мм", "пол — диск D980", S3, 3.0))
 S8 = 16.0 * 28.0 * 44.0 + 8.0 * (150.07 + 8.0) * 16.0 + 4.0 * 24.0 * 20.0
-sheets.append(("Лист 8 мм", "кронштейны 16 шт, рычаги 8 шт, ушки цепей 4 шт", S8, 8.0))
 S4 = 16.0 * 22.0 * 30.0
-sheets.append(("Лист 4 мм", "щёки роликов 16 шт", S4, 4.0))
 S12 = 80.0 * 60.0
-sheets.append(("Лист 12 мм", "ушко подъёма 80x60, 1 шт", S12, 12.0))
 S5 = 16.0 * (80.0 * 80.0 - math.pi * 7.0**2)
-sheets.append(("Лист 5 мм", "анкерные площадки 80x80x5, 16 шт (8 сверху + 8 снизу, на стенке)", S5, 5.0))
+S_wall_only = A_shaft
+
+# (название, примечание, площадь всех слоёв 2 мм, толщина 2 мм)
+sheets = [
+    ("Лист 2 мм", "поддон D900x100 + стенка шахты D1000x1420", S2, 2.0),
+    ("2 мм, 2 слоя", "пол D980: 2 слоя по 2 мм (4 мм)", 2.0 * S3, 2.0),
+    ("2 мм, 4 слоя", "кронштейны 16, рычаги 8, ушки цепей 4: 4 слоя (8 мм)", 4.0 * S8, 2.0),
+    ("2 мм, 2 слоя", "щёки роликов 16 шт: 2 слоя (4 мм)", 2.0 * S4, 2.0),
+    ("2 мм, 6 слоёв", "ушко подъёма 80x60, 1 шт: 6 слоёв (12 мм)", 6.0 * S12, 2.0),
+    ("2 мм, 3 слоя", "анкерные площадки 80x80, 16 шт: 3 слоя (6 мм)", 3.0 * S5, 2.0),
+]
 
 # --- цепи, ролики, пружины ---
 L_chain = 700.0
@@ -69,13 +74,13 @@ for nm, note, L, A in tubes:
     print("%-20s %5.2f м  %6.2f кг  %7.0f руб | %s" % (nm, L / 1000.0, m, m * P_TUBE, note))
 print("итого профиль: %.2f кг, %.0f руб" % (m_tube, m_tube * P_TUBE))
 
-print("\nЛИСТ AISI 201:")
+print("\nЛИСТ AISI 201 (только 2 мм):")
 m_sheet = 0.0
 for nm, note, S, t in sheets:
     m = S * t * rho
     m_sheet += m
-    print("%-12s %5.3f м2  %5.2f кг  %6.0f руб | %s" % (nm, S / 1e6, m, m * P_SHEET, note))
-print("итого лист: %.2f кг, %.0f руб" % (m_sheet, m_sheet * P_SHEET))
+    print("%-14s %5.3f м2  %5.2f кг  %6.0f руб | %s" % (nm, S / 1e6, m, m * P_SHEET, note))
+print("итого лист 2 мм: %.2f кг, %.0f руб" % (m_sheet, m_sheet * P_SHEET))
 
 m_chain2 = 2.0 * L_chain * A_chain * rho
 print("\nЦЕПИ AISI 201 (лент в шахте нет):")
@@ -89,18 +94,30 @@ print("Анкер М12 (распорный/химический, C20/25, глу�
 print("Шакл 2,0 т: 1 шт (оснастка)")
 
 m_shaft_sheet = math.pi * 1002.0 * 2.0 * H_SHAFT * rho   # по модели: средний D1002
-m_plates = S5 * 5.0 * rho
+m_plates = S5 * 6.0 * rho                                # 3 слоя по 2 мм (6 мм)
+m_floor_add = (2.0 * S3 * 2.0 - S3 * 3.0) * rho          # пол 2x2 мм вместо 3 мм
+m_cradle_201 = 74.3 + m_floor_add                        # модель 74,3 + утолщение пола
 m_shaft = m_shaft_sheet + m_plates
-# CAD-модель lulka_250.py: 74,3 кг AISI 201 (развёртки дают 74,2 кг; разница 0,09 кг — округление).
-m_cradle_201 = 74.3
 m_201 = m_cradle_201 + m_shaft
-cost_cradle = (m_tube + m_chain2) * P_TUBE + (m_sheet - m_shaft_sheet - m_plates) * P_SHEET
-cost_shaft = (m_shaft_sheet + m_plates) * P_SHEET
+cost_cradle = (m_tube + m_chain2) * P_TUBE + (m_cradle_201 - m_tube - m_chain2) * P_SHEET
+cost_shaft = m_shaft * P_SHEET
+
+# --- закупка листа ---
+SHEET_AREA = 1.0 * 2.0                                   # 1000x2000, м2
+N_SHEETS = 4
+m_sheet_one = SHEET_AREA * 1e6 * 2.0 * rho               # 31,44 кг
+purchase_area = N_SHEETS * SHEET_AREA
+purchase_mass = N_SHEETS * m_sheet_one
+purchase_cost = purchase_mass * P_SHEET
+offcut_area = purchase_area - S_wall_only / 1e6
+
 print("\nИТОГО AISI 201: люлька %.1f кг + шахта %.1f кг = %.1f кг" %
       (m_cradle_201, m_shaft, m_201))
-print("шахта: стенка %.2f + площадки %.2f кг (лент нет)" %
+print("шахта: стенка %.2f + площадки 3x2 (%.2f) кг (лент нет)" %
       (m_shaft_sheet, m_plates))
 print("стоимость металла: люлька %.0f руб + шахта %.0f руб = %.0f руб" %
       (cost_cradle, cost_shaft, cost_cradle + cost_shaft))
-print("к закупке с запасом ~10%%: трубы/профиль %.1f кг, лист %.1f кг, анкеры 16 шт" %
-      ((m_tube + m_chain2) * 1.1, m_sheet * 1.1))
+print("закупка листа: %d листа 1000x2000x2 мм = %.1f м2, %.2f кг, %.0f руб" %
+      (N_SHEETS, purchase_area, purchase_mass, purchase_cost))
+print("обрезки после стенки: %.2f м2 — пол и детали 4/5/8/12 мм слоями из 2 мм" % offcut_area)
+print("работы по резке и сварке слоёв (~17 700 руб) в стоимость металла не входят")

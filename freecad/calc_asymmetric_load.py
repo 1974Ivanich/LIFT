@@ -7,7 +7,7 @@ import FreeCAD as App
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 M_TOTAL = 250.0
-M_CRADLE = 74.4
+M_CRADLE = 80.3
 M_RIG = 2.0
 M_PAYLOAD = M_TOTAL - M_CRADLE - M_RIG
 G = 9.81
@@ -17,8 +17,8 @@ A_HORIZONTAL = float(os.environ.get("A_HORIZONTAL", "1.0"))
 Z_SUSP = 2000.0
 Z_CG = 559.0
 R_WALL = 500.0
-Z_TOP_BOT = 950.0
-H_SHAFT = 1000.0
+Z_TOP_BOT = 1340.0
+H_SHAFT = 1420.0
 
 model = App.openDocument(os.path.join(ROOT, 'lulka_250.FCStd'))
 points = []
