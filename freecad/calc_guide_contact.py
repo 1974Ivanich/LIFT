@@ -15,11 +15,15 @@ M = 250.0
 G = 9.81
 A_VERTICAL = 10.0 / 60.0 / 0.3   # вертикальное замедление, м/с2 (входит только в знаменатель угла)
 A_HORIZONTAL = float(os.environ.get("A_HORIZONTAL", "1.0"))  # боковое ускорение задаётся отдельно, м/с2
-Z_CG = 559.0
+Z_CG = 548.0
 Z1, Z2 = 56.0, 560.0
 R_ROLL = 15.0e-3             # м для формулы Герца
-ROLLER_WIDTH = 20.0e-3       # м для формулы Герца
-PRELOAD = 80.0
+R_WALL = 500.0e-3            # м, радиус вогнутой стенки шахты D1000
+R_EFF = 1.0 / (1.0 / R_ROLL - 1.0 / R_WALL)  # приведённый радиус (вогнутая стенка)
+ROLLER_WIDTH = 20.0e-3       # м для формулы Герца (при бочкообразном профиле R_crown=250)
+SPRING_PRELOAD = 80.0
+LEVER_RATIO = 75.0 / 146.06  # передаточное отношение рычага (lulka_250.py)
+PRELOAD = SPRING_PRELOAD * LEVER_RATIO       # приведённый преднатяг на ролике, ~41.1 Н
 
 # Параметры материалов для оценки. Стенка AISI 201, ролик UHMW-PE.
 E_WALL = 197000.0e6
@@ -46,7 +50,7 @@ def hertz_line(force):
     force = max(0.0, force)
     if force == 0.0:
         return 0.0, 0.0
-    half_width = math.sqrt(4.0 * force * R_ROLL /
+    half_width = math.sqrt(4.0 * force * R_EFF /
                            (math.pi * ROLLER_WIDTH * E_REDUCED))
     p0 = 2.0 * force / (math.pi * half_width * ROLLER_WIDTH)
     return half_width, p0

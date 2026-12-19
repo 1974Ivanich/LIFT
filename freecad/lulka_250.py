@@ -1,9 +1,9 @@
 # Люлька Л-250 (КРУГЛАЯ): 250 кг — полная подвешенная масса.
 # Круглый контур D980x2000 мм для шахты-цилиндра D1000 (зазор 10 мм по радиусу).
 # Всё из AISI 201 (12Х15Г9НД): гнутые кольцевые рамы 40x40x2,5 (R=470), 4 стойки 40x40x2,
-# поручень — две дуги 90° 20x20x2, балки пола и подъёма 40x40x2,5, пол 3 мм (диск D980), поддон 2 мм.
+# поручень — две дуги 90° 20x20x2, балки пола и подъёма 40x40x2,5, пол 2x2 мм (4 мм, диск D980), поддон 2 мм.
 # Проёмы поручня (90…180° и 270…360°) закрыты цепями Ø6 на ушках.
-# 8 направляющих роликов D30x20 UHMW-PE по гладкой стенке D1000 (2 яруса z=60 и 560 по 4 шт.);
+# 8 направляющих роликов D30x20 UHMW-PE (бочкообразный профиль R_crown=250) по гладкой стенке D1000 (2 яруса z=56 и 560 по 4 шт.);
 # каждый ролик — на рычаге с осью, кронштейном на стойке и пружиной 20 Н/мм.
 # Запуск: freecadcmd.exe freecad/lulka_250.py
 import math
@@ -19,13 +19,14 @@ FT = 40.0
 W_FRAME = 2.5            # стенка рам и балок 40x40x2,5
 W_POST = 2.0
 Z_FLOOR = 40.0
-T_FLOOR = 3.0            # пол 3 мм
+T_FLOOR = 4.0            # пол 4 мм = 2 слоя листа 2 мм
 H_POST = 1860.0
 Z_TOP = 1900.0
 Z_LUG = 1940.0
 H_CRADLE = 2000.0
 R_POST = 469.6           # стойки: угол 40x40 вписан в R490
-ARM_X = math.sqrt(R_CRADLE**2 - (FT / 2.0)**2)   # 489.59 — полухорда по кольцу
+R_RING_IN = R_RING - FT / 2.0                    # 450.0 — внутренний радиус кольцевой рамы
+ARM_X = math.sqrt(R_RING_IN**2 - (FT / 2.0)**2)  # 449.56 — полухорда до внутренней грани кольца (без пересечения)
 
 RHO_201 = 7.86e-6
 RHO_UHMW = 0.95e-6
@@ -91,11 +92,18 @@ tube_box("Floor_Beam_X", -ARM_X, -FT / 2.0, 0.0, 2.0 * ARM_X, FT, FT)
 tube_box("Floor_Beam_Y1", -FT / 2.0, FT / 2.0, 0.0, FT, ARM_X - FT / 2.0, FT)
 tube_box("Floor_Beam_Y2", -FT / 2.0, -ARM_X, 0.0, FT, ARM_X - FT / 2.0, FT)
 
-# --- Пол: диск D980, лист 3 мм AISI 201, z = 40..43 ---
-add_solid("Floor_Plate", Part.makeCylinder(R_CRADLE, T_FLOOR, App.Vector(0, 0, Z_FLOOR)),
+# --- Пол: диск D980, 2 слоя по 2 мм (4 мм) AISI 201, z = 40..44, с вырезами под 4 стойки ---
+POST_ANGLES = (45.0, 135.0, 225.0, 315.0)
+floor_shape = Part.makeCylinder(R_CRADLE, T_FLOOR, App.Vector(0, 0, Z_FLOOR))
+for ang in POST_ANGLES:
+    notch = Part.makeBox(FT, FT, T_FLOOR + 2.0,
+                         App.Vector(R_POST - FT / 2.0, -FT / 2.0, Z_FLOOR - 1.0))
+    rot(notch, ang)
+    floor_shape = floor_shape.cut(notch)
+add_solid("Floor_Plate", floor_shape,
           "AISI 201", (0.75, 0.78, 0.82))
 
-# --- Поддон: обечайка D900, лист 2 мм AISI 201, z = 43..143 ---
+# --- Поддон: обечайка D900, лист 2 мм AISI 201, z = 44..144 ---
 Z_TOE = Z_FLOOR + T_FLOOR
 H_TOE = 100.0
 T_TOE = 2.0
@@ -103,7 +111,6 @@ add_solid("Toe_Shell", shell(450.0 - T_TOE, 450.0, Z_TOE, H_TOE),
           "AISI 201", (0.75, 0.78, 0.82))
 
 # --- Стойки: 4 шт. 40x40x2 на 45, 135, 225, 315 град., z = 40..1900 ---
-POST_ANGLES = (45.0, 135.0, 225.0, 315.0)
 n = 0
 for ang in POST_ANGLES:
     n += 1
@@ -168,11 +175,14 @@ add_solid("Lift_Lug", lug.cut(hole), "AISI 201", (0.45, 0.50, 0.55))
 # Шахта 1000 мм — направляющая у пола. Ярусы z = 60 и 560 мм (разнос 500 мм):
 # оба в стенке при подъёме до 425 мм; пружины 20 Н/мм (натяг 80 Н). Углы 0, 90, 180, 270 град.
 GUIDE_LEVELS = (56.0, 560.0)   # нижний ярус 56 (край ролика на z=41, над кольцом низа 0..40)
-R_ROLLER_C = math.sqrt(500.0**2 - 10.0**2) - 15.0     # 484.9, край на R500
-PHI = 25.0                # ролик смещён от стойки по окружности на 25°
-PIVOT = (470.0, 58.0)     # ось рычага (местные координаты: x — радиус, y — касательная)
 ROLL_R = 15.0
 ROLL_W = 20.0
+ROLL_CROWN_R = 250.0           # радиус бочкообразности (< R_wall=500): исключает кромочный контакт
+R_ROLLER_C = 500.0 - ROLL_R    # 485.0: контакт в центре ширины ролика на R500
+PHI = 25.0                     # ролик смещён от стойки по окружности на 25°
+PIVOT = (470.0, 58.0)          # ось рычага (местные координаты: x — радиус, y — касательная)
+SPRING_ARM = 75.0              # плечо крепления пружины от оси рычага, мм (перпендикулярно рычагу)
+SPRING_LEN = 60.0              # длина пружины сжатия внутрь контура, мм
 
 
 def helix_spring(S1, S2, coil_r=6.0, wire_r=1.25, turns=10, npts=100):
@@ -223,9 +233,10 @@ def guide_unit(ang, z):
     cx, cy = R_ROLLER_C * math.cos(th), R_ROLLER_C * math.sin(th)
     tang = App.Vector(-math.sin(th), math.cos(th), 0.0)
     parts.append(Part.makeCylinder(4.0, 36.0, App.Vector(cx, cy, z) - tang * 18.0, tang))
-    # пружина: от рычага к стойке (строим в местных координатах до поворота на ang)
-    S1l = App.Vector(PIVOT[0] + 50.0 * ux, PIVOT[1] + 50.0 * uy, z + 18.0)
-    S2l = App.Vector(478.0, 15.0, z + 6.0)
+    # пружина сжатия: перпендикулярно рычагу на плече SPRING_ARM (без коллизии с осью)
+    nx_in, ny_in = -uy, ux     # нормаль к рычагу внутрь люльки
+    S1l = App.Vector(PIVOT[0] + SPRING_ARM * ux, PIVOT[1] + SPRING_ARM * uy, z + 16.0)
+    S2l = App.Vector(S1l.x + SPRING_LEN * nx_in, S1l.y + SPRING_LEN * ny_in, z + 16.0)
     sp = helix_spring(S1l, S2l)
     for p in parts:
         rot(p, ang)
@@ -234,11 +245,17 @@ def guide_unit(ang, z):
 
 
 def guide_roller(ang, z):
+    """Бочкообразный ролик D30x20 (R_crown=250): контакт по центру ширины, кромки с зазором 0,10 мм."""
     th = math.radians(ang + PHI)
     cx, cy = R_ROLLER_C * math.cos(th), R_ROLLER_C * math.sin(th)
     ax, ay = -math.sin(th), math.cos(th)
-    start = App.Vector(cx - 10.0 * ax, cy - 10.0 * ay, z)
-    return Part.makeCylinder(ROLL_R, ROLL_W, start, App.Vector(ax, ay, 0))
+    r_edge = ROLL_R - (ROLL_W / 2.0)**2 / (2.0 * ROLL_CROWN_R)  # 14.8 мм на краях
+    c_vec = App.Vector(cx, cy, z)
+    a_vec = App.Vector(ax, ay, 0.0)
+    w1 = Part.Wire([Part.makeCircle(r_edge, c_vec - a_vec * (ROLL_W / 2.0), a_vec)])
+    w2 = Part.Wire([Part.makeCircle(ROLL_R, c_vec, a_vec)])
+    w3 = Part.Wire([Part.makeCircle(r_edge, c_vec + a_vec * (ROLL_W / 2.0), a_vec)])
+    return Part.makeLoft([w1, w2, w3], True, True)
 
 
 n = 0

@@ -83,7 +83,7 @@ print("Вертикальная сила от массы шахты: %.3f кН; 
 for title, with_water in (("грунт", False), ("грунт + условное добавление воды", True)):
     total, soil, water = horizontal_resultant(P_SOIL, with_water)
     result = weld_result(title, total, vertical)
-    print("\n-- %s --" % title)
+    print("\n-- %s (огибающая оценка 100%% одностороннего давления; осесимметричное давление самоуравновешено) --" % title)
     print("F грунт=%.2f кН; F вода=%.2f кН; F сумм=%.2f кН" %
           (soil / 1000.0, water / 1000.0, total / 1000.0))
     print("равномерно по шву: qh=%.2f Н/мм, qv=%.3f Н/мм" %
@@ -92,6 +92,22 @@ for title, with_water in (("грунт", False), ("грунт + условное
           (result["tau_h"], result["tau_v"], result["tau_eq"], result["sf"]))
     print("средняя горизонтальная доля на 1 из %d анкеров: %.2f кН" %
           (N_ANCHORS, total / N_ANCHORS / 1000.0))
+
+# --- Осесимметричный краевой эффект защемлённой кромки цилиндра ---
+NU = 0.3
+R_SHELL = D / 2.0
+BETA = (3.0 * (1.0 - NU ** 2) / (R_SHELL ** 2 * T_WALL ** 2)) ** 0.25
+print("\n=== КРАЕВОЙ ЭФФЕКТ ЗАЩЕМЛЕНИЯ (ОСЕСИММЕТРИЧНОЕ ДАВЛЕНИЕ) ===")
+print("beta=%.4f 1/мм (длина затухания ~%.0f мм)" % (BETA, 3.0 / BETA))
+for title, p_kpa in (("грунт 13.23 кПа", P_SOIL),
+                     ("грунт + вода 23.04 кПа", P_SOIL + P_WATER_ADD)):
+    p_mpa = p_kpa * 1e-3
+    m0 = (p_mpa / (2.0 * BETA ** 2)) * (1.0 - 1.0 / (BETA * H))
+    q0 = (p_mpa / BETA) * (1.0 - 1.0 / (2.0 * BETA * H))
+    sig_wall_bend = 6.0 * m0 / (T_WALL ** 2)
+    tau_weld_q = q0 / A_THROAT
+    print("%s: Q0=%.3f Н/мм (tau_шва=%.2f МПа), M0=%.2f Н*мм/мм (sig_изг стенки=%.2f МПа)" %
+          (title, q0, tau_weld_q, m0, sig_wall_bend))
 
 print("\n=== ТРЕБОВАНИЯ К АНКЕРАМ И БЕТОНУ ===")
 print("Анкеры: не менее %d шт равномерно через 45 градусов; число не считать достаточным без проверки плиты и бетона." % N_ANCHORS)
