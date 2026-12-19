@@ -18,8 +18,8 @@ TOWER_H = 1420.0         # высота шахты, мм
 CRADLE_H = 2000.0        # высота люльки, мм
 TOP_DEPTH = 80.0         # дно в шахте в верхнем положении, мм
 TRAVEL = 3000.0
-Z_CG = 559.0              # ЦМ относительно дна, мм
-Z_SUSP = CRADLE_H         # точка подвеса, мм
+Z_CG = 548.0              # ЦМ относительно дна (calc_lulka.py), мм
+Z_SUSP = 1970.0           # центр отверстия ушка (точка подвеса), мм
 L = (Z_SUSP - Z_CG) / 1000.0
 GUIDED_BOTH = 886.0      # окно полного нахождения обоих ярусов, из check_boundary_conditions.py
 FREE_TRAVEL = TRAVEL - GUIDED_BOTH
@@ -37,15 +37,19 @@ print("линейный период малых колебаний: %.2f с" % p
 for ta in (0.3, 0.5, 1.0, 3.3):
     a_abs = abs(A_HORIZONTAL)
     theta_eq = math.atan2(a_abs, g)
-    theta_max = 2.0 * (a_abs / g) * abs(math.sin(omega * ta / 2.0))
+    theta_res = 2.0 * (a_abs / g) * abs(math.sin(omega * ta / 2.0))
+    # Пик во время действия импульса: при omega*ta >= pi достигается 2*theta_eq,
+    # иначе максимум в конце импульса theta_eq*(1 - cos(omega*ta)).
+    theta_peak = 2.0 * theta_eq if (omega * ta >= math.pi) else theta_eq * (1.0 - math.cos(omega * ta))
+    theta_max = max(theta_res, theta_peak)
     x_cg = L * math.sin(theta_max)
     horizontal = M * a_abs
     tension = M * math.hypot(g, a_abs)
     print("импульс бокового ускорения %.1f с: равновесный угол=%.2f град; "
-          "остаточный угол (идеализ.)=%.2f град; смещение ЦМ=%.0f мм; "
+          "остаточный=%.2f град; пик за импульс=%.2f град; смещение ЦМ=%.0f мм; "
           "|H|=%.0f Н; T=%.0f Н" %
-          (ta, math.degrees(theta_eq), math.degrees(theta_max), x_cg * 1000.0,
-           horizontal, tension))
+          (ta, math.degrees(theta_eq), math.degrees(theta_res), math.degrees(theta_peak),
+           x_cg * 1000.0, horizontal, tension))
 print("знак A_HORIZONTAL=%.2f задаёт сторону наклона; приведены модули" % A_HORIZONTAL)
 
 print("\nИнтерпретация:")

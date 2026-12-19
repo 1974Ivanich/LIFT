@@ -35,4 +35,4 @@ print("cos(4*theta) в 8 точках: " + ", ".join("%.0f" % v for v in cos_val
 print("sum(sin(4*theta)^2)=%.1f; sum(cos(4*theta)^2)=%.1f" %
       (sum(v * v for v in sin_values), sum(v * v for v in cos_values)))
 print("Контрпример: sin(4*theta) не получает радиальную реакцию от точечных анкеров.")
-print("Вывод: lambda=10.02 и SF=5.76 относятся к непрерывной опоре w=0, не к 8 точечным анкерам.")
+print("Вывод: lambda=10.01 (грунт) и SF=6.62/4.18 (вода) относятся к непрерывной опоре w=0, не к 8 точечным анкерам.")

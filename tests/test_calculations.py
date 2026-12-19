@@ -137,13 +137,13 @@ class CylinderShaftTests(unittest.TestCase):
         self.assertIn("H=1420", out)
         self.assertIn("формы n=2..12", out)
         self.assertIn("без анкеров", out)
-        self.assertIn("lambda=1.94", out)
-        self.assertIn("SF грунт=1.94", out)
-        self.assertIn("SF с водой=1.11", out)
-        self.assertIn("8 верхних анкеров", out)
-        self.assertIn("lambda=10.02", out)
-        self.assertIn("SF грунт=10.02", out)
-        self.assertIn("SF с водой=5.76", out)
+        self.assertIn("lambda_грунт=2.04", out)
+        self.assertIn("непрерывная опора верха w=0", out)
+        self.assertIn("верхнее кольцо жёсткости 50x6 мм", out)
+        self.assertIn("lambda_грунт=10.01", out)
+        self.assertIn("вода 1 м (треуг.) SF=6.62", out)
+        self.assertIn("вода 9.81 кПа (равн.) SF=4.18", out)
+        self.assertIn("alpha=0.65", out)
         self.assertNotIn("защемлён (оценка сверху)", out)
         self.assertIn("16 шт", out)
         self.assertIn("АНКЕРЫ М12 (8 верх + 8 низ = 16 шт.)", out)
@@ -153,6 +153,24 @@ class CylinderShaftTests(unittest.TestCase):
         self.assertNotIn("одна лента 30x3", out)
         self.assertNotIn("N=138.2", out)
         self.assertNotIn("-1.535", out)
+
+    def test_ritz_monotonicity_free_le_continuous(self):
+        try:
+            import numpy  # noqa: F401
+        except ImportError:
+            self.skipTest("numpy не установлен")
+        out = run_ok("check_discrete_anchors.py")
+        for line in out.splitlines():
+            m = re.match(r"n=\s*(\d+): свободный lambda=([\d.]+); непрерывная опора lambda=([\d.]+)", line)
+            if m:
+                self.assertLessEqual(float(m.group(2)), float(m.group(3)) + 1e-3,
+                                     f"n={m.group(1)}: free > continuous")
+
+    def test_base_ring_weld_edge_effect(self):
+        out = run_ok("calc_base_ring_weld.py")
+        self.assertIn("КРАЕВОЙ ЭФФЕКТ ЗАЩЕМЛЕНИЯ", out)
+        self.assertIn("M0=6.85", out)
+        self.assertIn("sig_изг стенки=10.28 МПа", out)
 
 
 class SpecMaterialsTests(unittest.TestCase):
@@ -204,23 +222,39 @@ class SignedLateralAccelerationTests(unittest.TestCase):
         for sign in (-1, 1):
             lulka = outs[sign]["lulka"]
             self.assertIn("|P_верх|=244 Н", lulka)
-            self.assertIn("прогиб от |P_верх| 12.21 мм", lulka)
-            self.assertIn("sig=107.3 МПа", lulka)
-            self.assertIn("остаток зазора -2.2 мм", lulka)
-            self.assertIn("ВНИМАНИЕ", lulka)
+            self.assertIn("k_eff=39.70 Н/мм", lulka)
+            self.assertIn("прогиб от |P_верх| 6.14 мм", lulka)
+            self.assertIn("упор 6.5 мм", lulka)
+            self.assertIn("sig=107.1 МПа", lulka)
+            self.assertIn("SF=2.89", lulka)
+            self.assertIn("остаток зазора 3.9 мм", lulka)
+            self.assertNotIn("отрицательный остаток зазора", lulka)
+            self.assertIn("SF(tau_y=179)=23", lulka)
+            self.assertIn("SF(tau_allow=119)=17", lulka)
+            self.assertIn("оценка изгиба ~P/t^2=61.0 МПа", lulka)
             self.assertNotIn("боковая нагрузка нулевая", lulka)
             contact = outs[sign]["contact"]
             self.assertIn("нагружена сторона, противоположная знаку A_HORIZONTAL", contact)
-            self.assertIn("верхний ярус: оценка силы по модулю 329.5 Н", contact)
-            self.assertIn("p0=17.58 МПа", contact)
-            self.assertIn("p0=8.69 МПа", contact)
+            self.assertIn("верхний ярус: оценка силы по модулю 304.3 Н", contact)
+            self.assertIn("p0=16.64 МПа", contact)
+            self.assertIn("p0=7.76 МПа", contact)
             self.assertNotIn("силы -", contact)
             self.assertIn("равновесный угол=5.82 град", outs[sign]["susp"])
+            self.assertIn("пик за импульс=11.64 град", outs[sign]["susp"])
             self.assertIn("|H|=250 Н", outs[sign]["susp"])
         self.assertIn("боковая добавка нулевая", outs[0]["lulka"])
         self.assertIn("0.000 град", outs[0]["contact"])
         self.assertIn("прогиб от |P_верх| 0.00 мм", outs[0]["lulka"])
-        self.assertIn("преднатяг 80 Н остаётся", outs[0]["lulka"])
+        self.assertIn("привед. преднатяг 60.2 Н остаётся", outs[0]["lulka"])
+
+
+class GeometryConsistencyTests(unittest.TestCase):
+    def test_geometry_consistency_script_passes(self):
+        out = run_ok("check_geometry_consistency.py")
+        self.assertIn("Geometry consistency: PASS", out)
+        self.assertIn("T_FLOOR", out)
+        self.assertIn("Z_CG", out)
+        self.assertIn("Z_PIVOT", out)
 
 
 class AsymmetricLoadTests(unittest.TestCase):
@@ -240,8 +274,10 @@ class AssemblyTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             out = run_freecad("assembly_l250.py", {"A_HORIZONTAL": "1"}, out_dir=td)
         self.assertIn("тел люльки: 39", out)
-        self.assertIn("тел шахты: 3", out)
-        self.assertIn("OBJECTS=42", out)
+        self.assertIn("тел шахты: 5", out)
+        self.assertIn("OBJECTS=44", out)
+        self.assertIn("зазор 6.9 мм", out)
+        self.assertNotIn("отрицательный остаток зазора", out)
         self.assertIn("шахта: z=0..1420 (H=1420)", out)
         self.assertIn("дно z=1340", out)
         self.assertIn("495…1381", out)
