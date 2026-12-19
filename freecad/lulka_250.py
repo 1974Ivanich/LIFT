@@ -181,8 +181,9 @@ ROLL_CROWN_R = 250.0           # радиус бочкообразности (< 
 R_ROLLER_C = 500.0 - ROLL_R    # 485.0: контакт в центре ширины ролика на R500
 PHI = 25.0                     # ролик смещён от стойки по окружности на 25°
 PIVOT = (470.0, 58.0)          # ось рычага (местные координаты: x — радиус, y — касательная)
-SPRING_ARM = 75.0              # плечо крепления пружины от оси рычага, мм (перпендикулярно рычагу)
+SPRING_ARM = 110.0             # плечо крепления пружины от оси рычага, мм (перпендикулярно рычагу)
 SPRING_LEN = 60.0              # длина пружины сжатия внутрь контура, мм
+STOP_MAX_STROKE = 6.5          # макс. ход ролика до жёсткого упора (зазор рама–стенка >= 3.5 мм)
 
 
 def helix_spring(S1, S2, coil_r=6.0, wire_r=1.25, turns=10, npts=100):
@@ -210,17 +211,17 @@ def guide_unit(ang, z):
     parts.append(Part.makeBox(28.0, 44.0, 8.0, App.Vector(456.0, 20.0, z + 24.0)))
     # ось рычага (вертикальная, Ø10, z..z+24)
     parts.append(Part.makeCylinder(5.0, 24.0, App.Vector(PIVOT[0], PIVOT[1], z), App.Vector(0, 0, 1)))
-    # рычаг: полоса 20x8 от оси рычага к ролику
+    # рычаг: полоса 16x8 (16 мм в плоскости X-Y радиальной силы, 8 мм по Z — работа по сильной оси)
     tx = R_ROLLER_C * math.cos(math.radians(PHI))
     ty = R_ROLLER_C * math.sin(math.radians(PHI))
     dx, dy = tx - PIVOT[0], ty - PIVOT[1]
     L = math.hypot(dx, dy)
     ux, uy = dx / L, dy / L
     delta = math.degrees(math.atan2(dy, dx))
-    lever = Part.makeBox(L + 8.0, 8.0, 16.0, App.Vector(0.0, -4.0, 0.0))
+    lever = Part.makeBox(L + 8.0, 16.0, 8.0, App.Vector(0.0, -4.0, 0.0))
     lever.rotate(App.Vector(0, 0, 0), App.Vector(0, 0, 1), delta)
     sx, sy = PIVOT[0] - 8.0 * ux, PIVOT[1] - 8.0 * uy
-    lever.translate(App.Vector(sx, sy, z + 8.0))
+    lever.translate(App.Vector(sx, sy, z + 12.0))
     parts.append(lever)
     # щёки под ось ролика (местный поворот на PHI от стойки)
     ear1 = Part.makeBox(22.0, 4.0, 30.0, App.Vector(R_ROLLER_C - 18.0, 10.0, z - 12.0))
@@ -233,11 +234,21 @@ def guide_unit(ang, z):
     cx, cy = R_ROLLER_C * math.cos(th), R_ROLLER_C * math.sin(th)
     tang = App.Vector(-math.sin(th), math.cos(th), 0.0)
     parts.append(Part.makeCylinder(4.0, 36.0, App.Vector(cx, cy, z) - tang * 18.0, tang))
-    # пружина сжатия: перпендикулярно рычагу на плече SPRING_ARM (без коллизии с осью)
+    # пружина сжатия: перпендикулярно рычагу на плече SPRING_ARM (без коллизии с осью и рычагом)
     nx_in, ny_in = -uy, ux     # нормаль к рычагу внутрь люльки
-    S1l = App.Vector(PIVOT[0] + SPRING_ARM * ux, PIVOT[1] + SPRING_ARM * uy, z + 16.0)
+    S1l = App.Vector(PIVOT[0] + SPRING_ARM * ux + 12.0 * nx_in,
+                     PIVOT[1] + SPRING_ARM * uy + 12.0 * ny_in, z + 16.0)
     S2l = App.Vector(S1l.x + SPRING_LEN * nx_in, S1l.y + SPRING_LEN * ny_in, z + 16.0)
     sp = helix_spring(S1l, S2l)
+    # жёсткий упор ограничителя хода рычага (ход на ролике <= STOP_MAX_STROKE = 6.5 мм)
+    stop_gap_arm = STOP_MAX_STROKE * (SPRING_ARM / 146.06)
+    stop_c = App.Vector(PIVOT[0] + (SPRING_ARM - 22.0) * ux + (12.0 + stop_gap_arm + 6.0) * nx_in,
+                        PIVOT[1] + (SPRING_ARM - 22.0) * uy + (12.0 + stop_gap_arm + 6.0) * ny_in,
+                        z + 8.0)
+    stop_blk = Part.makeBox(12.0, 12.0, 16.0, App.Vector(-6.0, -6.0, 0.0))
+    stop_blk.rotate(App.Vector(0, 0, 0), App.Vector(0, 0, 1), delta)
+    stop_blk.translate(stop_c)
+    parts.append(stop_blk)
     for p in parts:
         rot(p, ang)
     parts.append(rot(sp, ang))
